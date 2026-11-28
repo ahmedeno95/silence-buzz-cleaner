@@ -60,7 +60,7 @@
 
   <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
 
-    <!-- Top Mode Switcher (Visible Right at the Beginning) -->
+    <!-- Top Mode Switcher -->
     <nav class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-slate-900 border border-slate-800">
       <button id="tabCleanerBtn" type="button" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-emerald-600 text-white shadow-lg shadow-emerald-950/50">
         <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
@@ -77,16 +77,15 @@
     <!-- ========================================================= -->
     <div id="cleanerView" class="space-y-5">
 
-      <!-- Upload Dropzone -->
       <section id="uploadSection">
         <label for="fileInput" id="dropZone" class="group relative flex flex-col items-center justify-center w-full p-8 sm:p-12 rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/70 bg-slate-900/60 hover:bg-slate-900 transition cursor-pointer text-center">
-          <input id="fileInput" type="file" accept="audio/*,video/*" class="hidden" />
+          <input id="fileInput" type="file" accept="audio/*,video/*,.opus,.ogg,.mp3,.wav,.m4a,.mp4,.mov,.webm" class="hidden" />
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-4 group-hover:scale-105 transition">
             <i data-lucide="upload-cloud" class="w-8 h-8 text-emerald-400"></i>
           </div>
           <h2 class="text-lg sm:text-xl font-bold text-white mb-1.5">اختر ملف صوت أو فيديو للتنظيف التلقائي</h2>
           <p class="text-sm text-slate-400 max-w-md mb-5">
-            يدعم <span class="text-slate-200 font-semibold font-mono-num">MP4, MOV, WebM</span> (وتقدر تحمّله فيديو نضيف بنفس الجودة!) وكذلك <span class="text-slate-200 font-semibold font-mono-num">MP3, WAV, M4A</span>.
+            يدعم <span class="text-slate-200 font-semibold font-mono-num">MP4, MOV, WebM</span> وكذلك <span class="text-slate-200 font-semibold font-mono-num">MP3, WAV, M4A, OPUS</span>.
           </p>
           <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-950/50 transition">
             <i data-lucide="folder-open" class="w-4 h-4"></i>
@@ -95,7 +94,6 @@
         </label>
       </section>
 
-      <!-- Loader -->
       <section id="loadingSection" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-10 text-center space-y-4">
         <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-emerald-400 animate-spin mx-auto"></div>
         <div>
@@ -104,10 +102,7 @@
         </div>
       </section>
 
-      <!-- Clean 1-Click Workspace -->
       <section id="workspaceSection" class="hidden space-y-4">
-
-        <!-- Top Summary & Export Card -->
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -123,39 +118,29 @@
                 </div>
               </div>
             </div>
-
             <button id="changeFileBtn" type="button" class="self-start sm:self-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition inline-flex items-center gap-1.5 shrink-0">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               ملف آخر
             </button>
           </div>
 
-          <!-- Simple 3-Level Cleaning Strength -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800/90">
             <div class="text-xs font-bold text-slate-300 flex items-center gap-2">
               <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
               قوة التنظيف التلقائي:
             </div>
             <div class="grid grid-cols-3 gap-1.5 sm:w-auto w-full">
-              <button id="presetLightBtn" type="button" data-preset="light" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:text-white">
-                خفيف
-              </button>
-              <button id="presetBalancedBtn" type="button" data-preset="balanced" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow">
-                متوازن (افتراضي)
-              </button>
-              <button id="presetStrongBtn" type="button" data-preset="strong" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:text-white">
-                قوي
-              </button>
+              <button id="presetLightBtn" type="button" data-preset="light" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:text-white">خفيف</button>
+              <button id="presetBalancedBtn" type="button" data-preset="balanced" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow">متوازن (افتراضي)</button>
+              <button id="presetStrongBtn" type="button" data-preset="strong" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-slate-800 text-slate-300 hover:text-white">قوي</button>
             </div>
           </div>
 
-          <!-- Video Export Primary Button -->
           <div id="videoExportBox" class="hidden space-y-2.5">
             <button id="downloadVideoBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm sm:text-base font-extrabold shadow-lg shadow-emerald-950/60 transition">
               <i data-lucide="film" class="w-5 h-5"></i>
               <span id="videoBtnLabel">تحميل الفيديو بالصوت النظيف (MP4 بنفس الجودة)</span>
             </button>
-
             <div id="videoProgressWrap" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
               <div class="flex items-center justify-between text-xs">
                 <span id="videoProgressText" class="text-emerald-300 font-bold">جاري تجهيز محرك دمج الفيديو...</span>
@@ -167,7 +152,6 @@
             </div>
           </div>
 
-          <!-- Audio Download Actions -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button id="downloadMp3Btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-950/50 transition">
               <i data-lucide="download" class="w-4 h-4"></i>
@@ -180,7 +164,6 @@
           </div>
         </div>
 
-        <!-- Video Preview -->
         <div id="videoPreviewCard" class="hidden rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
           <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 text-xs">
             <span class="font-bold text-sky-300 inline-flex items-center gap-1.5">
@@ -194,18 +177,12 @@
           </div>
         </div>
 
-        <!-- Before / After Player & Waveform -->
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
-              <button id="modeCleanedBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white">
-                بعد التنظيف
-              </button>
-              <button id="modeOriginalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
-                الأصلي (قبل)
-              </button>
+              <button id="modeCleanedBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white">بعد التنظيف</button>
+              <button id="modeOriginalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">الأصلي (قبل)</button>
             </div>
-
             <div class="flex items-center gap-2">
               <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
                 <i id="playPauseIcon" data-lucide="play" class="w-4 h-4"></i>
@@ -220,7 +197,6 @@
             </div>
           </div>
 
-          <!-- Waveform -->
           <div class="relative rounded-xl bg-slate-950 border border-slate-800 overflow-hidden cursor-pointer select-none" id="waveformWrap">
             <canvas id="waveformCanvas" class="w-full h-32 block"></canvas>
             <div class="absolute bottom-2 left-2 flex items-center gap-3 text-[11px] bg-slate-950/85 px-2.5 py-1 rounded-lg border border-slate-800/80 pointer-events-none">
@@ -229,13 +205,11 @@
             </div>
           </div>
 
-          <!-- Quick Jump Pills -->
           <div class="space-y-2">
             <div class="text-xs text-slate-400 font-semibold">اضغط على أي توقيت لتسمعه فوراً وتتأكد من اختفاء الزنة:</div>
             <div id="burstPillsContainer" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto custom-scroll"></div>
           </div>
         </div>
-
       </section>
     </div>
 
@@ -244,11 +218,9 @@
     <!-- ========================================================= -->
     <div id="mergeView" class="hidden space-y-4">
 
-      <!-- Two Upload Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <!-- Video File Picker -->
         <label for="mergeVideoInput" id="mergeVideoDrop" class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-900/70 hover:bg-slate-900 transition cursor-pointer text-center">
-          <input id="mergeVideoInput" type="file" accept="video/*" class="hidden" />
+          <input id="mergeVideoInput" type="file" accept="video/*,.mp4,.mov,.webm" class="hidden" />
           <div id="mergeVideoIconBox" class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center mb-3 text-sky-400">
             <i data-lucide="film" class="w-6 h-6"></i>
           </div>
@@ -256,24 +228,21 @@
           <div id="mergeVideoStatus" class="text-xs text-slate-400 truncate max-w-full px-2">MP4, MOV, WebM</div>
         </label>
 
-        <!-- Original Audio File Picker -->
         <label for="mergeAudioInput" id="mergeAudioDrop" class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/70 bg-slate-900/70 hover:bg-slate-900 transition cursor-pointer text-center">
-          <input id="mergeAudioInput" type="file" accept="audio/*" class="hidden" />
+          <input id="mergeAudioInput" type="file" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac" class="hidden" />
           <div id="mergeAudioIconBox" class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-3 text-emerald-400">
-            <i data-lucide="music" class="w-6 h-6"></i>
+            <i data-lucide="mic" class="w-6 h-6"></i>
           </div>
-          <div class="text-sm font-bold text-white mb-1">2. اختر ملف الصوت الأصلي</div>
-          <div id="mergeAudioStatus" class="text-xs text-slate-400 truncate max-w-full px-2">MP3, WAV, M4A</div>
+          <div class="text-sm font-bold text-white mb-1">2. اختر الفويس / الصوت الأصلي</div>
+          <div id="mergeAudioStatus" class="text-xs text-slate-400 truncate max-w-full px-2">فويس واتساب OPUS, MP3, WAV, M4A</div>
         </label>
       </section>
 
-      <!-- Merge Loader -->
       <section id="mergeLoadingSection" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center space-y-3">
         <div class="w-10 h-10 rounded-full border-4 border-slate-700 border-t-emerald-400 animate-spin mx-auto"></div>
         <p id="mergeLoadingText" class="text-sm font-bold text-white">جاري قراءة الملف محلياً...</p>
       </section>
 
-      <!-- Merge Workspace (Shown when BOTH video & audio are loaded) -->
       <section id="mergeWorkspace" class="hidden space-y-4">
 
         <!-- Video Preview -->
@@ -291,7 +260,6 @@
             <video id="mergeVideoPreviewEl" muted playsinline class="max-h-64 w-auto object-contain"></video>
           </div>
 
-          <!-- Transport Bar -->
           <div class="p-3.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2">
               <button id="mergePlayPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
@@ -308,21 +276,20 @@
           </div>
         </div>
 
-        <!-- Visual Interactive Timeline (Drag Audio Bar to Set Start Point) -->
+        <!-- Visual Timeline + Dual Controls (Video Start + Voice Intro Trim) -->
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-white">تحريك شريط الصوت الأصلي (نقطة البداية)</h3>
-              <p class="text-xs text-slate-400">اسحب الشريط الأخضر يمين أو شمال، أو استخدم أزرار الضبط الدقيق لتحديد بداية الصوت الأصلي بعد جملة الـ AI.</p>
+              <h3 class="text-sm font-bold text-white">1) مكان بداية الصوت الأصلي على الفيديو</h3>
+              <p class="text-xs text-slate-400">اسحب الشريط الأخضر لتحديد الثانية اللي الصوت الأصلي يبدأ فيها بعد جملة الـ AI.</p>
             </div>
             <div class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono-num text-sm font-extrabold">
-              يبدأ عند: <span id="mergeOffsetDisplay">00:00.0</span>
+              في الفيديو: <span id="mergeOffsetDisplay">00:00.0</span>
             </div>
           </div>
 
-          <!-- Draggable 2-Track Timeline (LTR for intuitive time left->right) -->
+          <!-- Draggable 2-Track Timeline -->
           <div dir="ltr" class="space-y-2 p-3 rounded-xl bg-slate-950 border border-slate-800 select-none">
-            <!-- Track 1: Video Track -->
             <div class="space-y-1">
               <div class="flex justify-between text-[11px] text-slate-400">
                 <span>فيديو أصلي (Track 1)</span>
@@ -336,10 +303,9 @@
               </div>
             </div>
 
-            <!-- Track 2: Movable Original Audio Track -->
             <div class="space-y-1">
               <div class="flex justify-between text-[11px] text-slate-400">
-                <span>الصوت الأصلي الجديد (اسحبه للتحريك)</span>
+                <span>الصوت الأصلي (اسحبه للتحريك)</span>
                 <span id="mergeTimelineAudioDur" class="font-mono-num">00:00</span>
               </div>
               <div id="mergeAudioTrackLane" class="relative h-11 rounded-lg bg-slate-900 border border-slate-800 overflow-hidden">
@@ -354,8 +320,8 @@
             </div>
           </div>
 
-          <!-- Fine-Tune Controls & Slider -->
-          <div class="space-y-3">
+          <!-- Fine-Tune Video Start Offset -->
+          <div class="space-y-2.5">
             <input id="mergeOffsetSlider" type="range" min="0" max="60" step="0.05" value="0" class="w-full" />
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
@@ -367,6 +333,32 @@
               <div class="flex items-center gap-2 text-xs">
                 <label for="mergeOffsetNum" class="text-slate-400">بالثانية:</label>
                 <input id="mergeOffsetNum" type="number" min="0" step="0.1" value="0" class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono-num text-xs text-center" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2) Trim Start of Voice Note (Skip Voice Intro) -->
+          <div class="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-amber-300">2) قص مقدمة الفويس الأصلي (تخطي أول الفويس)</h4>
+                <p class="text-[11px] text-slate-400">لو الفويس الأصلي فيه مقدمة أو سكتة في أوله مش عايزها تتكرر مع الفيديو، قصّها من هنا.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono-num text-xs font-extrabold">
+                قص أول: <span id="mergeTrimDisplay">00:00.0</span>
+              </span>
+            </div>
+            <input id="mergeTrimSlider" type="range" min="0" max="60" step="0.05" value="0" class="w-full" />
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-trim-nudge="-1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono-num font-bold border border-slate-700">-1.0s</button>
+                <button type="button" data-trim-nudge="-0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono-num font-bold border border-slate-700">-0.1s</button>
+                <button type="button" data-trim-nudge="0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono-num font-bold border border-slate-700">+0.1s</button>
+                <button type="button" data-trim-nudge="1" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono-num font-bold border border-slate-700">+1.0s</button>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label for="mergeTrimNum" class="text-slate-400">بالثانية:</label>
+                <input id="mergeTrimNum" type="number" min="0" step="0.1" value="0" class="w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono-num text-xs text-center" />
               </div>
             </div>
           </div>
@@ -422,9 +414,6 @@
         <li>ادخل على <span class="text-white font-semibold">Settings ← Pages</span> واختر Branch: <span class="font-mono-num text-emerald-300">main</span> ثم <span class="text-white font-semibold">Save</span>.</li>
         <li>افتح الرابط على موبايلك الأندرويد واضغط <span class="text-white font-semibold">Add to Home screen</span> عشان ينزل كتطبيق.</li>
       </ol>
-      <p class="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-        ملحوظة: كل المعالجة ودمج الفيديو بتتم 100% محلياً على جهازك بدون رفع أي ملف لسيرفر وبدون فقدان جودة الصورة.
-      </p>
       <div class="flex justify-end">
         <button id="closeGuideOkBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">فهمت</button>
       </div>
@@ -434,15 +423,13 @@
   <script>
     if (window.lucide) window.lucide.createIcons();
 
-    // Shared AudioContext & FFmpeg Worker
     const shared = {
-      activeTab: 'cleaner', // 'cleaner' | 'merge'
+      activeTab: 'cleaner',
       audioCtx: null,
       ffmpegWorker: null,
       ffmpegReady: false
     };
 
-    // Mode 1: Silence Buzz Cleaner State
     const state = {
       file: null,
       isVideo: false,
@@ -460,18 +447,18 @@
       isExportingVideo: false
     };
 
-    // Mode 2: Merge Original Audio State
     const mergeState = {
       videoFile: null,
       videoUrl: null,
-      videoAudioBuf: null,  // decoded audio track from video (for AI intro)
+      videoAudioBuf: null,
       videoDur: 0,
       audioFile: null,
-      audioBuf: null,       // decoded uploaded original audio
+      audioBuf: null,
       audioDur: 0,
-      offsetSec: 0,         // where original audio begins on video timeline
+      offsetSec: 0,
+      trimAudioSec: 0,
       keepIntro: true,
-      mergedBuf: null,      // rendered combined AudioBuffer
+      mergedBuf: null,
       isPlaying: false,
       sourceNode: null,
       playStartTime: 0,
@@ -489,7 +476,6 @@
       cleanerView: document.getElementById('cleanerView'),
       mergeView: document.getElementById('mergeView'),
 
-      // Mode 1
       uploadSection: document.getElementById('uploadSection'),
       dropZone: document.getElementById('dropZone'),
       fileInput: document.getElementById('fileInput'),
@@ -528,7 +514,6 @@
       downloadMp3Btn: document.getElementById('downloadMp3Btn'),
       mp3BtnLabel: document.getElementById('mp3BtnLabel'),
 
-      // Mode 2
       mergeVideoInput: document.getElementById('mergeVideoInput'),
       mergeVideoDrop: document.getElementById('mergeVideoDrop'),
       mergeVideoStatus: document.getElementById('mergeVideoStatus'),
@@ -559,6 +544,9 @@
       mergeAudioPlayhead: document.getElementById('mergeAudioPlayhead'),
       mergeOffsetSlider: document.getElementById('mergeOffsetSlider'),
       mergeOffsetNum: document.getElementById('mergeOffsetNum'),
+      mergeTrimDisplay: document.getElementById('mergeTrimDisplay'),
+      mergeTrimSlider: document.getElementById('mergeTrimSlider'),
+      mergeTrimNum: document.getElementById('mergeTrimNum'),
       keepIntroAudioCheck: document.getElementById('keepIntroAudioCheck'),
       downloadMergedVideoBtn: document.getElementById('downloadMergedVideoBtn'),
       mergeExportBtnLabel: document.getElementById('mergeExportBtnLabel'),
@@ -567,7 +555,6 @@
       mergeProgressPct: document.getElementById('mergeProgressPct'),
       mergeProgressBar: document.getElementById('mergeProgressBar'),
 
-      // Modal & Toast
       openGuideBtn: document.getElementById('openGuideBtn'),
       guideModal: document.getElementById('guideModal'),
       closeGuideBtn: document.getElementById('closeGuideBtn'),
@@ -589,7 +576,7 @@
         div.style.opacity = '0';
         div.style.transform = 'translateY(8px)';
         setTimeout(() => div.remove(), 300);
-      }, 3400);
+      }, 4500);
     }
 
     function formatTime(sec) {
@@ -621,7 +608,6 @@
       return sorted[idx];
     }
 
-    // Tab Switching
     function switchTab(tab) {
       if (shared.activeTab === tab) return;
       stopAudio(false);
@@ -647,7 +633,8 @@
     el.tabMergeBtn.addEventListener('click', () => switchTab('merge'));
 
     // =========================================================
-    // SHARED FFMPEG WASM WORKER (Single-threaded, GitHub Pages Safe)
+    // FIXED FFMPEG WASM WORKER (Single-threaded, GitHub Pages Safe)
+    // Fixes: core.ret check, -nostdin -y, mainScriptUrlOrBlob#btoa(wasmURL), optional setLogger
     // =========================================================
     async function fetchWithProgress(url, mime, onProgress) {
       const resp = await fetch(url);
@@ -690,15 +677,18 @@
           try {
             if (msg.type === 'INIT') {
               importScripts(msg.coreBlobUrl);
+              const cfgHash = btoa(JSON.stringify({ wasmURL: msg.wasmBlobUrl, workerURL: '' }));
               core = await self.createFFmpegCore({
-                mainScriptUrlOrBlob: msg.coreBlobUrl,
+                mainScriptUrlOrBlob: msg.coreBlobUrl + '#' + cfgHash,
                 locateFile: (p) => p.endsWith('.wasm') ? msg.wasmBlobUrl : p
               });
-              core.setLogger(({ message }) => {
-                if (message && message.includes('time=')) {
-                  self.postMessage({ type: 'LOG', message });
-                }
-              });
+              if (typeof core.setLogger === 'function') {
+                core.setLogger(({ message }) => {
+                  if (message && message.includes('time=')) {
+                    self.postMessage({ type: 'LOG', message });
+                  }
+                });
+              }
               self.postMessage({ type: 'READY' });
             } else if (msg.type === 'MUX') {
               const inName = '/in.' + msg.inExt;
@@ -707,10 +697,13 @@
               core.FS.writeFile(inName, new Uint8Array(msg.videoBuf));
               core.FS.writeFile(wavName, new Uint8Array(msg.wavBuf));
               const args = msg.outExt === 'webm'
-                ? ['-i', inName, '-i', wavName, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'libopus', '-b:a', '192k', '-shortest', outName]
-                : ['-i', inName, '-i', wavName, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', outName];
-              const code = core.exec(...args);
-              if (code !== 0) throw new Error('FFmpeg exit code ' + code);
+                ? ['-nostdin', '-y', '-i', inName, '-i', wavName, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'libopus', '-b:a', '128k', '-shortest', outName]
+                : ['-nostdin', '-y', '-i', inName, '-i', wavName, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', outName];
+              core.exec(...args);
+              const exitCode = typeof core.ret === 'number' ? core.ret : 0;
+              if (exitCode !== 0) {
+                throw new Error('FFmpeg exit code ' + exitCode);
+              }
               const outData = core.FS.readFile(outName);
               try { core.FS.unlink(inName); } catch (_) {}
               try { core.FS.unlink(wavName); } catch (_) {}
@@ -833,19 +826,16 @@
     }
 
     // =========================================================
-    // MODE 1 LOGIC: SILENCE BUZZ CLEANER
+    // MODE 1 LOGIC
     // =========================================================
     function detectBurstsAdaptive(audioBuffer, preset) {
       const sr = audioBuffer.sampleRate;
       const numCh = audioBuffer.numberOfChannels;
       const len = audioBuffer.length;
-
       const mono = new Float32Array(len);
-      if (numCh === 1) {
-        mono.set(audioBuffer.getChannelData(0));
-      } else {
-        const c0 = audioBuffer.getChannelData(0);
-        const c1 = audioBuffer.getChannelData(1);
+      if (numCh === 1) mono.set(audioBuffer.getChannelData(0));
+      else {
+        const c0 = audioBuffer.getChannelData(0), c1 = audioBuffer.getChannelData(1);
         for (let i = 0; i < len; i++) mono[i] = 0.5 * (c0[i] + c1[i]);
       }
 
@@ -856,11 +846,9 @@
 
       const fRms = new Float32Array(nFrames);
       const fPk = new Float32Array(nFrames);
-
       for (let i = 0; i < nFrames; i++) {
         const start = i * hop;
-        let sumSq = 0;
-        let maxAbs = 0;
+        let sumSq = 0, maxAbs = 0;
         for (let j = 0; j < win; j++) {
           const v = mono[start + j];
           const a = v < 0 ? -v : v;
@@ -875,13 +863,8 @@
       const noiseFloor = percentile(fRms, 10);
       const activeRmsList = [];
       const activeGate = Math.max(noiseFloor + 12, -48);
-      for (let i = 0; i < nFrames; i++) {
-        if (fRms[i] > activeGate) activeRmsList.push(fRms[i]);
-      }
-      const speechRms = activeRmsList.length > 0
-        ? percentile(new Float32Array(activeRmsList), 50)
-        : -22;
-
+      for (let i = 0; i < nFrames; i++) if (fRms[i] > activeGate) activeRmsList.push(fRms[i]);
+      const speechRms = activeRmsList.length > 0 ? percentile(new Float32Array(activeRmsList), 50) : -22;
       const silThresh = Math.min(-42, Math.max(noiseFloor + 10, speechRms - 28));
 
       let pkOff = 0.85, rmsAdd = 9.8, contOff = 0.6;
@@ -890,7 +873,6 @@
 
       const pkThresh = filePk - pkOff;
       const rmsThresh = speechRms + rmsAdd;
-
       const isSil = new Uint8Array(nFrames);
       for (let i = 0; i < nFrames; i++) if (fRms[i] < silThresh) isSil[i] = 1;
 
@@ -902,10 +884,7 @@
           if (hadSil) mask[i] = 1;
         }
       }
-
-      for (let i = 1; i < nFrames; i++) {
-        if (mask[i - 1] && fPk[i] > pkThresh - contOff) mask[i] = 1;
-      }
+      for (let i = 1; i < nFrames; i++) if (mask[i - 1] && fPk[i] > pkThresh - contOff) mask[i] = 1;
       for (let i = nFrames - 2; i >= 0; i--) {
         if (mask[i + 1] && !isSil[i]) {
           let nearSil = false;
@@ -955,18 +934,14 @@
       if (!state.origBuffer) return;
       const ctx = ensureAudioContext();
       const orig = state.origBuffer;
-      const sr = orig.sampleRate;
-      const numCh = orig.numberOfChannels;
-      const len = orig.length;
-
+      const sr = orig.sampleRate, numCh = orig.numberOfChannels, len = orig.length;
       state.bursts = detectBurstsAdaptive(orig, state.preset);
       const clean = ctx.createBuffer(numCh, len, sr);
       const fadeSamples = Math.max(1, Math.floor(0.012 * sr));
       const preFadeSamples = Math.max(1, Math.floor(0.004 * sr));
 
       for (let ch = 0; ch < numCh; ch++) {
-        const src = orig.getChannelData(ch);
-        const dst = clean.getChannelData(ch);
+        const src = orig.getChannelData(ch), dst = clean.getChannelData(ch);
         dst.set(src);
         for (const b of state.bursts) {
           for (let i = b.startSample; i < b.endSample; i++) dst[i] = 0;
@@ -977,12 +952,10 @@
           for (let i = 0; i < fLen; i++) dst[b.endSample + i] *= i / fLen;
         }
       }
-
       state.cleanedBuffer = clean;
       el.burstSummaryInline.textContent = state.bursts.length > 0
         ? `تم إزالة ${state.bursts.length} موضع زنة تلقائياً`
         : 'لم يتم رصد زنة — جرّب وضع "قوي" لو لسه سامع زنة';
-
       renderBurstPills();
       drawWaveform();
     }
@@ -1029,18 +1002,15 @@
 
       const W = rect.width, H = rect.height, mid = H / 2;
       ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke();
 
       const dur = buf.duration;
       for (const b of state.bursts) {
         const x1 = (b.startSec / dur) * W;
         const x2 = Math.max(x1 + 2.5, (b.endSec / dur) * W);
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
-        ctx.fillRect(x1, 0, x2 - x1, H);
-        ctx.fillStyle = '#f43f5e';
-        ctx.fillRect(x1, 0, Math.max(2, x2 - x1), 3);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)'; ctx.fillRect(x1, 0, x2 - x1, H);
+        ctx.fillStyle = '#f43f5e'; ctx.fillRect(x1, 0, Math.max(2, x2 - x1), 3);
       }
 
       const data = buf.getChannelData(0);
@@ -1050,17 +1020,12 @@
         const start = x * step;
         let min = 1.0, max = -1.0;
         const end = Math.min(data.length, start + step);
-        for (let j = start; j < end; j++) {
-          const v = data[j];
-          if (v < min) min = v;
-          if (v > max) max = v;
-        }
+        for (let j = start; j < end; j++) { const v = data[j]; if (v < min) min = v; if (v > max) max = v; }
         ctx.fillRect(x, mid - max * (mid - 8), 1, Math.max(1, (mid - min * (mid - 8)) - (mid - max * (mid - 8))));
       }
 
       const px = Math.min(W, Math.max(0, (getCurrentPlaybackTime() / dur) * W));
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
     }
 
@@ -1093,7 +1058,6 @@
       const ctx = ensureAudioContext();
       const buf = state.playMode === 'cleaned' ? state.cleanedBuffer : state.origBuffer;
       const safeOffset = Math.max(0, Math.min(buf.duration - 0.01, offsetSec));
-
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
@@ -1103,7 +1067,6 @@
       state.playStartTime = ctx.currentTime;
       state.isPlaying = true;
       src.start(0, safeOffset);
-
       if (state.isVideo && el.videoPreviewEl) {
         el.videoPreviewEl.currentTime = safeOffset;
         el.videoPreviewEl.play().catch(() => {});
@@ -1146,7 +1109,6 @@
       if (!file) return;
       stopAudio(true);
       if (state.videoUrl) { URL.revokeObjectURL(state.videoUrl); state.videoUrl = null; }
-
       state.file = file;
       state.isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name);
 
@@ -1195,15 +1157,14 @@
         console.error(err);
         el.loadingSection.classList.add('hidden');
         el.uploadSection.classList.remove('hidden');
-        showToast('تعذر قراءة هذا الملف. تأكد إنه MP3/WAV/M4A أو MP4/MOV سليم.', 'error');
+        showToast('تعذر قراءة هذا الملف: ' + (err.message || 'صيغة غير مدعومة'), 'error');
       }
     }
 
     async function encodeMp3Async(audioBuffer) {
       if (!window.lamejs) throw new Error('lamejs_unavailable');
       const numCh = Math.min(2, audioBuffer.numberOfChannels);
-      const sr = audioBuffer.sampleRate;
-      const len = audioBuffer.length;
+      const sr = audioBuffer.sampleRate, len = audioBuffer.length;
       const mp3enc = new window.lamejs.Mp3Encoder(numCh, sr, 192);
       const mp3Data = [];
       const leftF = audioBuffer.getChannelData(0);
@@ -1221,9 +1182,7 @@
       for (let i = 0; i < len; i += blockSize) {
         const count = Math.min(blockSize, len - i);
         const lChunk = toInt16(leftF, i, count);
-        const buf = numCh === 2
-          ? mp3enc.encodeBuffer(lChunk, toInt16(rightF, i, count))
-          : mp3enc.encodeBuffer(lChunk);
+        const buf = numCh === 2 ? mp3enc.encodeBuffer(lChunk, toInt16(rightF, i, count)) : mp3enc.encodeBuffer(lChunk);
         if (buf.length > 0) mp3Data.push(buf);
         el.mp3BtnLabel.textContent = `جاري الحفظ ${Math.min(99, Math.round((i / len) * 100))}%...`;
         await new Promise(r => setTimeout(r, 0));
@@ -1254,7 +1213,7 @@
         showToast(`تم تحميل الفيديو النظيف (${result.outExt.toUpperCase()}) بنجاح!`, 'success');
       } catch (err) {
         console.error(err);
-        showToast('تعذر دمج الفيديو محلياً. يمكنك تحميل الصوت النظيف MP3/WAV.', 'error');
+        showToast(`تعذر دمج الفيديو: ${err.message || err}`, 'error');
         el.videoProgressWrap.classList.add('hidden');
       } finally {
         state.isExportingVideo = false;
@@ -1263,7 +1222,6 @@
       }
     }
 
-    // Mode 1 Listeners
     el.fileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]); });
     el.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropZone.classList.add('border-emerald-400', 'bg-slate-800/80'); });
     el.dropZone.addEventListener('dragleave', () => { el.dropZone.classList.remove('border-emerald-400', 'bg-slate-800/80'); });
@@ -1282,8 +1240,7 @@
       btn.addEventListener('click', () => {
         const next = btn.getAttribute('data-preset');
         if (!next || next === state.preset) return;
-        const wasPlaying = state.isPlaying;
-        const cur = getCurrentPlaybackTime();
+        const wasPlaying = state.isPlaying, cur = getCurrentPlaybackTime();
         state.preset = next;
         updatePresetButtons();
         applyCleaning();
@@ -1295,15 +1252,13 @@
     el.modeOriginalBtn.addEventListener('click', () => setPlayMode('original'));
     el.playPauseBtn.addEventListener('click', () => {
       if (!state.origBuffer) return;
-      if (state.isPlaying) stopAudio(false);
-      else startAudioAt(state.playOffset);
+      if (state.isPlaying) stopAudio(false); else startAudioAt(state.playOffset);
     });
     el.stopBtn.addEventListener('click', () => stopAudio(true));
     el.waveformWrap.addEventListener('click', (e) => {
       if (!state.origBuffer) return;
       const rect = el.waveformCanvas.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      startAudioAt(ratio * state.origBuffer.duration);
+      startAudioAt(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * state.origBuffer.duration);
     });
     el.burstPillsContainer.addEventListener('click', (e) => {
       const sec = parseFloat(e.target.getAttribute('data-jump-sec'));
@@ -1333,7 +1288,7 @@
     });
 
     // =========================================================
-    // MODE 2 LOGIC: MERGE ORIGINAL AUDIO ONTO VIDEO
+    // MODE 2 LOGIC: MERGE ORIGINAL AUDIO + VOICE INTRO TRIM
     // =========================================================
     function buildMergedAudioBuffer() {
       if (!mergeState.videoAudioBuf || !mergeState.audioBuf) return;
@@ -1347,33 +1302,31 @@
       const out = ctx.createBuffer(numCh, totalLen, sr);
 
       const offsetSamples = Math.max(0, Math.min(totalLen, Math.floor(mergeState.offsetSec * sr)));
-      const fadeSamples = Math.min(Math.floor(0.025 * sr), offsetSamples); // 25ms smooth transition
+      const trimSamples = Math.max(0, Math.min(audBuf.length - 1, Math.floor(mergeState.trimAudioSec * sr)));
+      const fadeSamples = Math.min(Math.floor(0.025 * sr), offsetSamples);
 
       for (let ch = 0; ch < numCh; ch++) {
         const dst = out.getChannelData(ch);
 
-        // 1. Optional: keep video's original audio (AI intro) BEFORE offsetSamples
+        // 1. Optional: keep video's AI intro audio BEFORE offsetSamples
         if (mergeState.keepIntro && offsetSamples > 0) {
           const vSrc = vidBuf.getChannelData(Math.min(ch, vidBuf.numberOfChannels - 1));
           const copyEnd = Math.min(offsetSamples, vSrc.length);
-          for (let i = 0; i < copyEnd; i++) {
-            dst[i] = vSrc[i];
-          }
-          // Smooth fade-out right before offsetSamples
+          for (let i = 0; i < copyEnd; i++) dst[i] = vSrc[i];
           for (let i = 0; i < fadeSamples; i++) {
             const idx = copyEnd - fadeSamples + i;
-            if (idx >= 0 && idx < totalLen) {
-              dst[idx] *= (fadeSamples - i) / fadeSamples;
-            }
+            if (idx >= 0 && idx < totalLen) dst[idx] *= (fadeSamples - i) / fadeSamples;
           }
         }
 
-        // 2. Place uploaded original audio starting at offsetSamples
+        // 2. Place uploaded original audio (starting AFTER trimSamples) at offsetSamples
         const aSrc = audBuf.getChannelData(Math.min(ch, audBuf.numberOfChannels - 1));
-        const avail = Math.min(aSrc.length, totalLen - offsetSamples);
-        const inFade = Math.min(Math.floor(0.015 * sr), avail);
-        for (let i = 0; i < avail; i++) {
-          let sample = aSrc[i];
+        const srcAvail = Math.max(0, aSrc.length - trimSamples);
+        const dstAvail = Math.max(0, totalLen - offsetSamples);
+        const copyLen = Math.min(srcAvail, dstAvail);
+        const inFade = Math.min(Math.floor(0.015 * sr), copyLen);
+        for (let i = 0; i < copyLen; i++) {
+          let sample = aSrc[trimSamples + i];
           if (i < inFade) sample *= i / inFade;
           dst[offsetSamples + i] = sample;
         }
@@ -1385,7 +1338,9 @@
     function updateMergeTimelineUI() {
       if (!mergeState.videoDur) return;
       const maxOffset = Math.max(0, mergeState.videoDur - 0.1);
+      const maxTrim = Math.max(0, mergeState.audioDur - 0.5);
       mergeState.offsetSec = Math.max(0, Math.min(maxOffset, mergeState.offsetSec));
+      mergeState.trimAudioSec = Math.max(0, Math.min(maxTrim, mergeState.trimAudioSec));
 
       el.mergeOffsetDisplay.textContent = formatTime(mergeState.offsetSec);
       el.mergeOffsetSlider.max = String(maxOffset.toFixed(2));
@@ -1393,12 +1348,19 @@
       el.mergeOffsetNum.max = String(maxOffset.toFixed(2));
       el.mergeOffsetNum.value = mergeState.offsetSec.toFixed(2);
 
+      el.mergeTrimDisplay.textContent = formatTime(mergeState.trimAudioSec);
+      el.mergeTrimSlider.max = String(Math.min(maxTrim, 120).toFixed(2));
+      el.mergeTrimSlider.value = String(mergeState.trimAudioSec.toFixed(2));
+      el.mergeTrimNum.max = String(maxTrim.toFixed(2));
+      el.mergeTrimNum.value = mergeState.trimAudioSec.toFixed(2);
+
+      const effectiveAudioDur = Math.max(0, mergeState.audioDur - mergeState.trimAudioSec);
       el.mergeTimelineVideoDur.textContent = formatTime(mergeState.videoDur);
-      el.mergeTimelineAudioDur.textContent = formatTime(mergeState.audioDur);
+      el.mergeTimelineAudioDur.textContent = formatTime(effectiveAudioDur);
       el.mergeTotTime.textContent = formatTime(mergeState.videoDur);
 
       const leftPct = (mergeState.offsetSec / mergeState.videoDur) * 100;
-      const widthPct = Math.min(100 - leftPct, Math.max(4, (mergeState.audioDur / mergeState.videoDur) * 100));
+      const widthPct = Math.min(100 - leftPct, Math.max(4, (effectiveAudioDur / mergeState.videoDur) * 100));
 
       el.mergeDraggableAudioBar.style.left = `${leftPct}%`;
       el.mergeDraggableAudioBar.style.width = `${widthPct}%`;
@@ -1436,7 +1398,6 @@
       if (mergeState.isPlaying) mergeState.playOffset = resetToZero ? 0 : getMergeCurrentTime();
       else if (resetToZero) mergeState.playOffset = 0;
       mergeState.isPlaying = false;
-
       if (el.mergeVideoPreviewEl) {
         el.mergeVideoPreviewEl.pause();
         if (resetToZero) el.mergeVideoPreviewEl.currentTime = 0;
@@ -1452,7 +1413,6 @@
       stopMergeAudio(false);
       const ctx = ensureAudioContext();
       const safeOffset = Math.max(0, Math.min(mergeState.videoDur - 0.05, offsetSec));
-
       const src = ctx.createBufferSource();
       src.buffer = mergeState.mergedBuf;
       src.connect(ctx.destination);
@@ -1467,7 +1427,6 @@
         el.mergeVideoPreviewEl.currentTime = safeOffset;
         el.mergeVideoPreviewEl.play().catch(() => {});
       }
-
       el.mergePlayPauseLabel.textContent = 'إيقاف مؤقت';
       el.mergePlayPauseIcon.setAttribute('data-lucide', 'pause');
       if (window.lucide) window.lucide.createIcons();
@@ -1485,8 +1444,18 @@
       mergeState.offsetSec = Math.max(0, Math.min(maxOffset, Number(newSec) || 0));
       updateMergeTimelineUI();
       if (rebuild && mergeState.videoAudioBuf && mergeState.audioBuf) {
-        const wasPlaying = mergeState.isPlaying;
-        const cur = getMergeCurrentTime();
+        const wasPlaying = mergeState.isPlaying, cur = getMergeCurrentTime();
+        buildMergedAudioBuffer();
+        if (wasPlaying) startMergeAudioAt(cur);
+      }
+    }
+
+    function setMergeTrim(newSec, rebuild = true) {
+      const maxTrim = Math.max(0, mergeState.audioDur - 0.5);
+      mergeState.trimAudioSec = Math.max(0, Math.min(maxTrim, Number(newSec) || 0));
+      updateMergeTimelineUI();
+      if (rebuild && mergeState.videoAudioBuf && mergeState.audioBuf) {
+        const wasPlaying = mergeState.isPlaying, cur = getMergeCurrentTime();
         buildMergedAudioBuffer();
         if (wasPlaying) startMergeAudioAt(cur);
       }
@@ -1494,19 +1463,14 @@
 
     function checkMergeReady() {
       if (mergeState.videoAudioBuf && mergeState.audioBuf) {
-        // Smart initial guess: if video is longer than original audio (e.g. AI intro at start),
-        // default offset to (videoDur - audioDur) clamped to [0, 30s] if positive!
         const diff = mergeState.videoDur - mergeState.audioDur;
-        if (diff > 0.5 && diff < 45) {
-          mergeState.offsetSec = Math.round(diff * 10) / 10;
-        } else {
-          mergeState.offsetSec = 0;
-        }
+        mergeState.offsetSec = (diff > 0.5 && diff < 45) ? Math.round(diff * 10) / 10 : 0;
+        mergeState.trimAudioSec = 0;
         buildMergedAudioBuffer();
         updateMergeTimelineUI();
         el.mergeWorkspace.classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
-        showToast('الملفين جاهزين! حرّك شريط الصوت الأصلي لحد ما يتظبط مع الفيديو واضغط تحميل.', 'success');
+        showToast('الملفين جاهزين! ظبط بداية الصوت وقص مقدمة الفويس لو محتاج، واضغط تحميل.', 'success');
       }
     }
 
@@ -1516,7 +1480,6 @@
       if (mergeState.videoUrl) { URL.revokeObjectURL(mergeState.videoUrl); mergeState.videoUrl = null; }
       el.mergeLoadingSection.classList.remove('hidden');
       el.mergeLoadingText.textContent = 'جاري قراءة ملف الفيديو محلياً...';
-
       try {
         const ctx = ensureAudioContext();
         const ab = await file.arrayBuffer();
@@ -1535,7 +1498,7 @@
       } catch (err) {
         console.error(err);
         el.mergeLoadingSection.classList.add('hidden');
-        showToast('تعذر قراءة ملف الفيديو. تأكد إنه MP4 / MOV / WebM سليم.', 'error');
+        showToast('تعذر قراءة ملف الفيديو: ' + (err.message || err), 'error');
       }
     }
 
@@ -1543,8 +1506,7 @@
       if (!file) return;
       stopMergeAudio(true);
       el.mergeLoadingSection.classList.remove('hidden');
-      el.mergeLoadingText.textContent = 'جاري قراءة ملف الصوت الأصلي محلياً...';
-
+      el.mergeLoadingText.textContent = 'جاري قراءة الفويس الأصلي محلياً...';
       try {
         const ctx = ensureAudioContext();
         const ab = await file.arrayBuffer();
@@ -1561,7 +1523,7 @@
       } catch (err) {
         console.error(err);
         el.mergeLoadingSection.classList.add('hidden');
-        showToast('تعذر قراءة ملف الصوت. تأكد إنه MP3 / WAV / M4A سليم.', 'error');
+        showToast('تعذر قراءة الفويس: ' + (err.message || err), 'error');
       }
     }
 
@@ -1587,7 +1549,7 @@
         showToast(`تم تحميل الفيديو بالصوت المدمج (${result.outExt.toUpperCase()}) بنجاح!`, 'success');
       } catch (err) {
         console.error(err);
-        showToast('تعذر دمج الفيديو في المتصفح. تأكد من اتصالك بالإنترنت أول مرة لتحميل محرك الدمج.', 'error');
+        showToast(`تعذر دمج الفيديو: ${err.message || err}`, 'error');
         el.mergeProgressWrap.classList.add('hidden');
       } finally {
         mergeState.isExporting = false;
@@ -1599,27 +1561,21 @@
     // Mode 2 Listeners
     el.mergeVideoInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleMergeVideoFile(e.target.files[0]); });
     el.mergeAudioInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleMergeAudioFile(e.target.files[0]); });
-
     el.mergePlayPauseBtn.addEventListener('click', () => {
       if (!mergeState.mergedBuf) return;
-      if (mergeState.isPlaying) stopMergeAudio(false);
-      else startMergeAudioAt(mergeState.playOffset);
+      if (mergeState.isPlaying) stopMergeAudio(false); else startMergeAudioAt(mergeState.playOffset);
     });
     el.mergeStopBtn.addEventListener('click', () => stopMergeAudio(true));
-
     el.mergeJumpSwitchBtn.addEventListener('click', () => {
       if (!mergeState.mergedBuf) return;
       startMergeAudioAt(Math.max(0, mergeState.offsetSec - 2.0));
     });
-
     el.mergeVideoTrackBar.addEventListener('click', (e) => {
       if (!mergeState.videoDur) return;
       const rect = el.mergeVideoTrackBar.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      startMergeAudioAt(ratio * mergeState.videoDur);
+      startMergeAudioAt(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * mergeState.videoDur);
     });
 
-    // Pointer Dragging for the Original Audio Bar (works on both Touch Mobile & Desktop Mouse!)
     el.mergeDraggableAudioBar.addEventListener('pointerdown', (e) => {
       if (!mergeState.videoDur) return;
       mergeState.dragging = true;
@@ -1631,26 +1587,29 @@
       if (!mergeState.dragging || !mergeState.videoDur) return;
       const laneW = el.mergeAudioTrackLane.getBoundingClientRect().width;
       if (laneW <= 0) return;
-      const dx = e.clientX - mergeState.dragStartX;
-      const deltaSec = (dx / laneW) * mergeState.videoDur;
-      setMergeOffset(mergeState.dragStartOffset + deltaSec, false);
+      setMergeOffset(mergeState.dragStartOffset + ((e.clientX - mergeState.dragStartX) / laneW) * mergeState.videoDur, false);
     });
-    const finishDrag = () => {
-      if (!mergeState.dragging) return;
-      mergeState.dragging = false;
-      setMergeOffset(mergeState.offsetSec, true);
-    };
+    const finishDrag = () => { if (!mergeState.dragging) return; mergeState.dragging = false; setMergeOffset(mergeState.offsetSec, true); };
     el.mergeDraggableAudioBar.addEventListener('pointerup', finishDrag);
     el.mergeDraggableAudioBar.addEventListener('pointercancel', finishDrag);
 
     el.mergeOffsetSlider.addEventListener('input', (e) => setMergeOffset(parseFloat(e.target.value), false));
     el.mergeOffsetSlider.addEventListener('change', (e) => setMergeOffset(parseFloat(e.target.value), true));
     el.mergeOffsetNum.addEventListener('change', (e) => setMergeOffset(parseFloat(e.target.value), true));
-
     document.querySelectorAll('[data-nudge]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const delta = parseFloat(btn.getAttribute('data-nudge'));
-        if (isFinite(delta)) setMergeOffset(mergeState.offsetSec + delta, true);
+        const d = parseFloat(btn.getAttribute('data-nudge'));
+        if (isFinite(d)) setMergeOffset(mergeState.offsetSec + d, true);
+      });
+    });
+
+    el.mergeTrimSlider.addEventListener('input', (e) => setMergeTrim(parseFloat(e.target.value), false));
+    el.mergeTrimSlider.addEventListener('change', (e) => setMergeTrim(parseFloat(e.target.value), true));
+    el.mergeTrimNum.addEventListener('change', (e) => setMergeTrim(parseFloat(e.target.value), true));
+    document.querySelectorAll('[data-trim-nudge]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = parseFloat(btn.getAttribute('data-trim-nudge'));
+        if (isFinite(d)) setMergeTrim(mergeState.trimAudioSec + d, true);
       });
     });
 
@@ -1658,18 +1617,15 @@
       mergeState.keepIntro = e.target.checked;
       updateMergeTimelineUI();
       if (mergeState.videoAudioBuf && mergeState.audioBuf) {
-        const wasPlaying = mergeState.isPlaying;
-        const cur = getMergeCurrentTime();
+        const wasPlaying = mergeState.isPlaying, cur = getMergeCurrentTime();
         buildMergedAudioBuffer();
         if (wasPlaying) startMergeAudioAt(cur);
       }
     });
 
     el.downloadMergedVideoBtn.addEventListener('click', exportMergedVideo);
-
     window.addEventListener('resize', () => { if (state.origBuffer && shared.activeTab === 'cleaner') drawWaveform(); });
 
-    // Modal Listeners
     el.openGuideBtn.addEventListener('click', () => el.guideModal.classList.remove('hidden'));
     el.closeGuideBtn.addEventListener('click', () => el.guideModal.classList.add('hidden'));
     el.closeGuideOkBtn.addEventListener('click', () => el.guideModal.classList.add('hidden'));
