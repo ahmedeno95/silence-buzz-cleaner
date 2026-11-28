@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظف زنة السكتات — معالجة محلية للصوت والفيديو</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    .font-mono-num {
+      font-family: 'Inter', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      accent-color: #10b981;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="audio-waveform" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-white truncate">منظف زنة السكتات</h1>
+          <p class="text-xs text-slate-400 truncate">معالجة محلية 100% على جهازك بدون رفع لأي سيرفر</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          أوفلاين / محلي
+        </span>
+        <button id="openGuideBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">رفع على GitHub</span>
+          <span class="sm:hidden">GitHub</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Upload Dropzone -->
+    <section id="uploadSection">
+      <label for="fileInput" id="dropZone" class="group relative flex flex-col items-center justify-center w-full p-8 sm:p-10 rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/70 bg-slate-900/60 hover:bg-slate-900 transition cursor-pointer text-center">
+        <input id="fileInput" type="file" accept="audio/*,video/*" class="hidden" />
+        <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+          <i data-lucide="upload-cloud" class="w-7 h-7 text-emerald-400"></i>
+        </div>
+        <h2 class="text-lg font-bold text-white mb-1">اختر ملف صوت أو فيديو من جهازك</h2>
+        <p class="text-sm text-slate-400 max-w-md mb-4">
+          يدعم <span class="text-slate-200 font-semibold font-mono-num">MP3, WAV, M4A</span> وملفات الفيديو <span class="text-slate-200 font-semibold font-mono-num">MP4, MOV, WebM</span>. يتم فك الصوت وتنظيفه محلياً بالكامل داخل المتصفح.
+        </p>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-950/50 transition">
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          اختيار ملف الآن
+        </div>
+      </label>
+
+      <!-- Quick How It Works Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 text-emerald-400">
+            <i data-lucide="radar" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-200">رصد تلقائي دقيق</div>
+            <p class="text-xs text-slate-400 mt-0.5">يكتشف نبضات الزنة والـ Clipping التي تظهر فور انتهاء السكتات.</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 text-sky-400">
+            <i data-lucide="headphones" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-200">مقارنة فورية قبل / بعد</div>
+            <p class="text-xs text-slate-400 mt-0.5">اضغط على أي موضع زنة لتسمعه قبل وبعد التنظيف في نفس اللحظة.</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 text-amber-400">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-200">تصدير فوري WAV أو MP3</div>
+            <p class="text-xs text-slate-400 mt-0.5">يحفظ الصوت النظيف مباشرة على موبايلك أو جهازك بدون قيود.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Processing Loader -->
+    <section id="loadingSection" class="hidden rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-emerald-400 animate-spin mx-auto"></div>
+      <div>
+        <h3 id="loadingTitle" class="text-base font-bold text-white">جاري قراءة وتحليل الملف محلياً...</h3>
+        <p id="loadingSub" class="text-xs text-slate-400 mt-1">كل المعالجة بتتم داخل جهازك — قد تستغرق ثواني حسب مدة الملف</p>
+      </div>
+    </section>
+
+    <!-- Workspace (Shown after file is loaded) -->
+    <section id="workspaceSection" class="hidden space-y-5">
+
+      <!-- File Info & Summary Bar -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="fileTypeIcon" class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
+            <i data-lucide="file-audio" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="fileNameDisplay" class="text-sm sm:text-base font-bold text-white truncate">file.mp3</h2>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-0.5 font-mono-num">
+              <span id="fileDurationDisplay">00:00</span>
+              <span>•</span>
+              <span id="fileSampleRateDisplay">48000 Hz</span>
+              <span>•</span>
+              <span id="fileChannelsDisplay">Mono</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-center">
+            <div class="text-[11px] text-rose-300">مواضع الزنة المرصودة</div>
+            <div id="burstCountBadge" class="text-base font-extrabold text-rose-400 font-mono-num">0</div>
+          </div>
+          <button id="changeFileBtn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            ملف آخر
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Notice & Preview (Only when video is uploaded) -->
+      <div id="videoPreviewCard" class="hidden rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/90">
+          <div class="flex items-center gap-2 text-xs font-bold text-sky-300">
+            <i data-lucide="video" class="w-4 h-4"></i>
+            معاينة الفيديو مع الصوت النظيف متزامن
+          </div>
+          <span class="text-[11px] text-slate-400">حمّل الصوت النظيف بالأسفل لاستبداله في برنامج المونتاج</span>
+        </div>
+        <div class="bg-black flex justify-center">
+          <video id="videoPreviewEl" muted playsinline class="max-h-64 w-auto object-contain"></video>
+        </div>
+      </div>
+
+      <!-- Interactive Waveform & Player -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Mode Toggle: Cleaned vs Original -->
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button id="modeCleanedBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white">
+              الصوت المعالج (النظيف)
+            </button>
+            <button id="modeOriginalBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+              الصوت الأصلي (قبل)
+            </button>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="flex items-center gap-2">
+            <button id="playPauseBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              <i id="playPauseIcon" data-lucide="play" class="w-4 h-4"></i>
+              <span id="playPauseLabel">تشغيل</span>
+            </button>
+            <button id="stopBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="إيقاف">
+              <i data-lucide="square" class="w-4 h-4"></i>
+            </button>
+            <div class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono-num text-slate-300">
+              <span id="currentTimeDisplay">00:00.0</span> / <span id="totalTimeDisplay">00:00.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waveform Canvas -->
+        <div class="relative rounded-xl bg-slate-950 border border-slate-800 overflow-hidden cursor-pointer select-none" id="waveformWrap">
+          <canvas id="waveformCanvas" class="w-full h-36 block"></canvas>
+          <div class="absolute bottom-2 left-2 flex items-center gap-3 text-[11px] bg-slate-950/85 px-2.5 py-1 rounded-lg border border-slate-800/80 pointer-events-none">
+            <span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>الصوت</span>
+            <span class="inline-flex items-center gap-1 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>زنة مكتومة</span>
+            <span class="text-slate-400 hidden sm:inline">اضغط في أي مكان للانتقال</span>
+          </div>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+          <div class="text-xs text-slate-400">
+            <span id="activeMutedSummary">سيتم كتم 0 موضع زنة بدون التأثير على باقي الكلام.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="downloadWavBtn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-950/50 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              تحميل WAV (أعلى جودة وفوري)
+            </button>
+            <button id="downloadMp3Btn" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition">
+              <i data-lucide="file-audio" class="w-4 h-4"></i>
+              <span id="mp3BtnLabel">تحميل MP3 (حجم أصغر)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Area: Detected Bursts List + Sensitivity Controls -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Detected Bursts List -->
+        <div class="lg:col-span-7 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-rose-400"></i>
+              <h3 class="text-sm font-bold text-white">مواضع الزنة المكتشفة</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="selectAllBurstsBtn" type="button" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">تحديد الكل</button>
+              <span class="text-slate-700">|</span>
+              <button id="deselectAllBurstsBtn" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-slate-300">إلغاء الكل</button>
+            </div>
+          </div>
+
+          <div id="burstListContainer" class="p-3 space-y-2 max-h-80 overflow-y-auto custom-scroll">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Algorithm Settings -->
+        <div class="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-400"></i>
+              <h3 class="text-sm font-bold text-white">إعدادات الكشف والكتم</h3>
+            </div>
+            <button id="resetSettingsBtn" type="button" class="text-[11px] font-semibold text-slate-400 hover:text-white transition">استعادة الافتراضي</button>
+          </div>
+
+          <div class="space-y-3.5">
+            <!-- Peak Threshold -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="peakThresholdSlider" class="text-slate-300 font-semibold">حساسية الزنة (Peak dB)</label>
+                <span id="peakThresholdVal" class="font-mono-num text-emerald-400 font-bold">-0.35 dB</span>
+              </div>
+              <input id="peakThresholdSlider" type="range" min="-3.0" max="-0.1" step="0.05" value="-0.35" class="w-full" />
+              <p class="text-[11px] text-slate-500 mt-0.5">قلل الرقم (مثلاً -1.0) لو لسه فيه زنة أخف متشالتش.</p>
+            </div>
+
+            <!-- Silence Threshold -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="silenceThresholdSlider" class="text-slate-300 font-semibold">مستوى السكتة (Silence dB)</label>
+                <span id="silenceThresholdVal" class="font-mono-num text-emerald-400 font-bold">-70 dB</span>
+              </div>
+              <input id="silenceThresholdSlider" type="range" min="-90" max="-40" step="2" value="-70" class="w-full" />
+              <p class="text-[11px] text-slate-500 mt-0.5">السكتات اللي أقل من الرقم ده بتعتبر بداية محتملة للزنة.</p>
+            </div>
+
+            <!-- Lookback Window -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="lookbackSlider" class="text-slate-300 font-semibold">نطاق البحث بعد السكتة</label>
+                <span id="lookbackVal" class="font-mono-num text-emerald-400 font-bold">250 ms</span>
+              </div>
+              <input id="lookbackSlider" type="range" min="80" max="500" step="10" value="250" class="w-full" />
+            </div>
+
+            <!-- Fade-in Duration -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="fadeSlider" class="text-slate-300 font-semibold">نعومة رجوع الصوت (Fade-in)</label>
+                <span id="fadeVal" class="font-mono-num text-emerald-400 font-bold">10 ms</span>
+              </div>
+              <input id="fadeSlider" type="range" min="2" max="30" step="1" value="10" class="w-full" />
+            </div>
+
+            <!-- Extra Pre-speech Hum Filter Toggle -->
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+              <input id="catchSoftBuzzCheck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-emerald-500" />
+              <div class="text-xs">
+                <div class="font-bold text-slate-200">تنظيف زنة البداية الخفيفة بعد السكتات الطويلة</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">يمسح الزنة القصيرة (-45 إلى -25 dB) قبل أول كلمة بعد سكتة أطول من ثانيتين.</div>
+              </div>
+            </label>
+          </div>
+
+          <button id="reanalyzeBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-xs border border-emerald-500/30 transition inline-flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            إعادة الفحص وتطبيق الإعدادات
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GitHub Pages Guide Modal -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-white font-bold text-base">
+          <i data-lucide="github" class="w-5 h-5 text-emerald-400"></i>
+          إزاي ترفعه على GitHub Pages في دقيقة
+        </div>
+        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="space-y-2.5 text-sm text-slate-300 list-decimal list-inside">
+        <li>اعمل Repository جديد مجاني على <span class="text-white font-semibold">GitHub</span> (وخليه Public).</li>
+        <li>ارفع الملف ده جواه باسم <span class="font-mono-num text-emerald-300 font-semibold">index.html</span>.</li>
+        <li>ادخل على <span class="text-white font-semibold">Settings ← Pages</span>، واختار Branch: <span class="font-mono-num text-emerald-300">main</span> ثم اضغط <span class="text-white font-semibold">Save</span>.</li>
+        <li>افتح الرابط على موبايلك الأندرويد من Chrome أو Brave واضغط <span class="text-white font-semibold">Add to Home screen</span> عشان ينزل كأنه تطبيق.</li>
+      </ol>
+      <p class="text-xs text-slate-400 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+        ملحوظة: كل المعالجة بتتم محلياً جوه متصفح جهازك، فملفات الصوت والفيديو عمرها ما بتترفع على GitHub أو أي سيرفر خارجي.
+      </p>
+      <div class="flex justify-end">
+        <button id="closeGuideOkBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">فهمت</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize icons
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+
+    // App State
+    const state = {
+      file: null,
+      isVideo: false,
+      videoUrl: null,
+      audioCtx: null,
+      origBuffer: null,     // AudioBuffer
+      cleanedBuffer: null,  // AudioBuffer
+      bursts: [],           // [{ id, startSec, endSec, peakDb, rmsDb, type, enabled }]
+      playMode: 'cleaned',  // 'cleaned' | 'original'
+      isPlaying: false,
+      sourceNode: null,
+      playStartTime: 0,     // audioCtx.currentTime when playback started
+      playOffset: 0,        // offset in seconds within buffer
+      rafId: null,
+      settings: {
+        peakDb: -0.35,
+        silenceDb: -70,
+        lookbackMs: 250,
+        fadeMs: 10,
+        catchSoftBuzz: true
+      }
+    };
+
+    // DOM Elements
+    const el = {
+      uploadSection: document.getElementById('uploadSection'),
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      loadingSection: document.getElementById('loadingSection'),
+      loadingTitle: document.getElementById('loadingTitle'),
+      loadingSub: document.getElementById('loadingSub'),
+      workspaceSection: document.getElementById('workspaceSection'),
+      fileTypeIcon: document.getElementById('fileTypeIcon'),
+      fileNameDisplay: document.getElementById('fileNameDisplay'),
+      fileDurationDisplay: document.getElementById('fileDurationDisplay'),
+      fileSampleRateDisplay: document.getElementById('fileSampleRateDisplay'),
+      fileChannelsDisplay: document.getElementById('fileChannelsDisplay'),
+      burstCountBadge: document.getElementById('burstCountBadge'),
+      changeFileBtn: document.getElementById('changeFileBtn'),
+      videoPreviewCard: document.getElementById('videoPreviewCard'),
+      videoPreviewEl: document.getElementById('videoPreviewEl'),
+      modeCleanedBtn: document.getElementById('modeCleanedBtn'),
+      modeOriginalBtn: document.getElementById('modeOriginalBtn'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      playPauseIcon: document.getElementById('playPauseIcon'),
+      playPauseLabel: document.getElementById('playPauseLabel'),
+      stopBtn: document.getElementById('stopBtn'),
+      currentTimeDisplay: document.getElementById('currentTimeDisplay'),
+      totalTimeDisplay: document.getElementById('totalTimeDisplay'),
+      waveformWrap: document.getElementById('waveformWrap'),
+      waveformCanvas: document.getElementById('waveformCanvas'),
+      activeMutedSummary: document.getElementById('activeMutedSummary'),
+      downloadWavBtn: document.getElementById('downloadWavBtn'),
+      downloadMp3Btn: document.getElementById('downloadMp3Btn'),
+      mp3BtnLabel: document.getElementById('mp3BtnLabel'),
+      burstListContainer: document.getElementById('burstListContainer'),
+      selectAllBurstsBtn: document.getElementById('selectAllBurstsBtn'),
+      deselectAllBurstsBtn: document.getElementById('deselectAllBurstsBtn'),
+      peakThresholdSlider: document.getElementById('peakThresholdSlider'),
+      peakThresholdVal: document.getElementById('peakThresholdVal'),
+      silenceThresholdSlider: document.getElementById('silenceThresholdSlider'),
+      silenceThresholdVal: document.getElementById('silenceThresholdVal'),
+      lookbackSlider: document.getElementById('lookbackSlider'),
+      lookbackVal: document.getElementById('lookbackVal'),
+      fadeSlider: document.getElementById('fadeSlider'),
+      fadeVal: document.getElementById('fadeVal'),
+      catchSoftBuzzCheck: document.getElementById('catchSoftBuzzCheck'),
+      resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+      reanalyzeBtn: document.getElementById('reanalyzeBtn'),
+      openGuideBtn: document.getElementById('openGuideBtn'),
+      guideModal: document.getElementById('guideModal'),
+      closeGuideBtn: document.getElementById('closeGuideBtn'),
+      closeGuideOkBtn: document.getElementById('closeGuideOkBtn'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    // Toast Helper
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'bg-slate-800 border-slate-700 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-bold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      el.toastContainer.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(8px)';
+        setTimeout(() => div.remove(), 300);
+      }, 3200);
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
+    }
+
+    function formatTimeShort(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`;
+    }
+
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    // Core Algorithm: Detect post-silence clipped buzz bursts (and optional soft pre-word buzz)
+    function detectBursts(audioBuffer, settings) {
+      const sr = audioBuffer.sampleRate;
+      const numCh = audioBuffer.numberOfChannels;
+      const len = audioBuffer.length;
+
+      // Build mono mixdown for analysis
+      const mono = new Float32Array(len);
+      if (numCh === 1) {
+        mono.set(audioBuffer.getChannelData(0));
+      } else {
+        const c0 = audioBuffer.getChannelData(0);
+        const c1 = audioBuffer.getChannelData(1);
+        for (let i = 0; i < len; i++) {
+          mono[i] = 0.5 * (c0[i] + c1[i]);
+        }
+      }
+
+      const hop = Math.max(1, Math.floor(0.01 * sr)); // 10ms
+      const win = Math.max(2, Math.floor(0.02 * sr)); // 20ms
+      const nFrames = Math.floor((len - win) / hop) + 1;
+      if (nFrames <= 0) return [];
+
+      const fRms = new Float32Array(nFrames);
+      const fPk = new Float32Array(nFrames);
+
+      for (let i = 0; i < nFrames; i++) {
+        const start = i * hop;
+        let sumSq = 0;
+        let maxAbs = 0;
+        for (let j = 0; j < win; j++) {
+          const v = mono[start + j];
+          const a = v < 0 ? -v : v;
+          if (a > maxAbs) maxAbs = a;
+          sumSq += v * v;
+        }
+        const rms = Math.sqrt(sumSq / win);
+        fRms[i] = 20 * Math.log10(rms + 1e-12);
+        fPk[i] = 20 * Math.log10(maxAbs + 1e-12);
+      }
+
+      const silThresh = settings.silenceDb;
+      const pkThresh = settings.peakDb;
+      const lookbackFrames = Math.max(1, Math.round(settings.lookbackMs / 10));
+
+      const isSil = new Uint8Array(nFrames);
+      for (let i = 0; i < nFrames; i++) {
+        if (fRms[i] < silThresh) isSil[i] = 1;
+      }
+
+      const mask = new Uint8Array(nFrames);
+      for (let i = 0; i < nFrames; i++) {
+        if (fPk[i] > pkThresh) {
+          let hadSil = false;
+          const from = Math.max(0, i - lookbackFrames);
+          for (let k = from; k < i; k++) {
+            if (isSil[k]) { hadSil = true; break; }
+          }
+          if (hadSil) mask[i] = 1;
+        }
+      }
+
+      // Expand forward while peak stays hot (> pkThresh - 0.45 dB)
+      const contThresh = pkThresh - 0.45;
+      for (let i = 1; i < nFrames; i++) {
+        if (mask[i - 1] && fPk[i] > contThresh) {
+          mask[i] = 1;
+        }
+      }
+
+      // Expand backward to the edge of silence so attack ramp-up is cleanly muted too
+      for (let i = nFrames - 2; i >= 0; i--) {
+        if (mask[i + 1] && !isSil[i]) {
+          let nearSil = false;
+          const from = Math.max(0, i - 10);
+          for (let k = from; k < i; k++) {
+            if (isSil[k]) { nearSil = true; break; }
+          }
+          if (nearSil) mask[i] = 1;
+        }
+      }
+
+      // Collect contiguous regions
+      const rawRegions = [];
+      let st = -1;
+      for (let i = 0; i < nFrames; i++) {
+        if (mask[i] && st === -1) {
+          st = i;
+        } else if (!mask[i] && st !== -1) {
+          rawRegions.push({ s: st, e: i, type: 'clipped' });
+          st = -1;
+        }
+      }
+      if (st !== -1) rawRegions.push({ s: st, e: nFrames - 1, type: 'clipped' });
+
+      // Optional: detect soft pre-word buzz after long silence (>= 2.0s)
+      if (settings.catchSoftBuzz) {
+        let silRun = 0;
+        for (let i = 0; i < nFrames; i++) {
+          if (isSil[i]) {
+            silRun++;
+          } else {
+            if (silRun >= 200) { // >= 2.0s silence
+              // Check if the next 5..22 frames (50ms..220ms) are quiet buzz (-65..-28 dB) right before speech (> -20 dB)
+              let endSoft = i;
+              while (endSoft < nFrames && endSoft - i < 25 && fRms[endSoft] > silThresh && fRms[endSoft] < -26) {
+                endSoft++;
+              }
+              if (endSoft - i >= 5 && endSoft < nFrames && fRms[endSoft] >= -24) {
+                // Only add if not already covered by a clipped burst
+                let covered = false;
+                for (let k = i; k < endSoft; k++) {
+                  if (mask[k]) { covered = true; break; }
+                }
+                if (!covered) {
+                  rawRegions.push({ s: i, e: endSoft, type: 'soft' });
+                }
+              }
+            }
+            silRun = 0;
+          }
+        }
+      }
+
+      rawRegions.sort((a, b) => a.s - b.s);
+
+      // Merge close regions (<= 80ms)
+      const merged = [];
+      for (const r of rawRegions) {
+        if (merged.length > 0 && r.s - merged[merged.length - 1].e <= 8) {
+          merged[merged.length - 1].e = Math.max(merged[merged.length - 1].e, r.e);
+          if (r.type === 'clipped') merged[merged.length - 1].type = 'clipped';
+        } else {
+          merged.push({ ...r });
+        }
+      }
+
+      // Compute stats per region
+      return merged.map((r, idx) => {
+        const sIdx = Math.max(0, r.s * hop);
+        const eIdx = Math.min(len, r.e * hop + win);
+        let sumSq = 0;
+        let maxAbs = 0;
+        for (let j = sIdx; j < eIdx; j++) {
+          const v = mono[j];
+          const a = v < 0 ? -v : v;
+          if (a > maxAbs) maxAbs = a;
+          sumSq += v * v;
+        }
+        const count = Math.max(1, eIdx - sIdx);
+        return {
+          id: idx + 1,
+          startSample: sIdx,
+          endSample: eIdx,
+          startSec: sIdx / sr,
+          endSec: eIdx / sr,
+          rmsDb: 20 * Math.log10(Math.sqrt(sumSq / count) + 1e-12),
+          peakDb: 20 * Math.log10(maxAbs + 1e-12),
+          type: r.type,
+          enabled: true
+        };
+      });
+    }
+
+    // Build Cleaned AudioBuffer from origBuffer + enabled bursts
+    function buildCleanedBuffer() {
+      const ctx = ensureAudioContext();
+      const orig = state.origBuffer;
+      const sr = orig.sampleRate;
+      const numCh = orig.numberOfChannels;
+      const len = orig.length;
+      const clean = ctx.createBuffer(numCh, len, sr);
+      const fadeSamples = Math.max(1, Math.floor((state.settings.fadeMs / 1000) * sr));
+
+      for (let ch = 0; ch < numCh; ch++) {
+        const src = orig.getChannelData(ch);
+        const dst = clean.getChannelData(ch);
+        dst.set(src);
+
+        for (const b of state.bursts) {
+          if (!b.enabled) continue;
+          const s = b.startSample;
+          const e = b.endSample;
+          // Mute burst
+          for (let i = s; i < e; i++) {
+            dst[i] = 0;
+          }
+          // Smooth fade-out before s (short 3ms if there was any sound)
+          const preFade = Math.min(Math.floor(0.003 * sr), s);
+          for (let i = 0; i < preFade; i++) {
+            const idx = s - preFade + i;
+            dst[idx] *= (preFade - i) / preFade;
+          }
+          // Smooth fade-in after e
+          const fEnd = Math.min(len, e + fadeSamples);
+          const fLen = fEnd - e;
+          for (let i = 0; i < fLen; i++) {
+            dst[e + i] *= i / fLen;
+          }
+        }
+      }
+      state.cleanedBuffer = clean;
+      updateSummaryText();
+      drawWaveform();
+    }
+
+    function updateSummaryText() {
+      const enabledCount = state.bursts.filter(b => b.enabled).length;
+      el.burstCountBadge.textContent = String(state.bursts.length);
+      if (state.bursts.length === 0) {
+        el.activeMutedSummary.textContent = 'لم يتم رصد زنة حادة بعد السكتات بهذه الإعدادات — جرّب خفض Peak dB لو لسه سامع زنة.';
+      } else {
+        el.activeMutedSummary.textContent = `سيتم كتم ${enabledCount} من أصل ${state.bursts.length} موضع زنة تلقائياً بدون التأثير على باقي الكلام.`;
+      }
+    }
+
+    // Render Detected Bursts List
+    function renderBurstList() {
+      el.burstListContainer.innerHTML = '';
+      if (state.bursts.length === 0) {
+        el.burstListContainer.innerHTML = `
+          <div class="text-center py-8 text-xs text-slate-400">
+            لم يتم اكتشاف أي نبضات زنة بهذه الحساسية. يمكنك خفض <span class="text-emerald-400 font-bold">Peak dB</span> وإعادة الفحص.
+          </div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const b of state.bursts) {
+        const durMs = Math.round((b.endSec - b.startSec) * 1000);
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+          b.enabled
+            ? 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+            : 'bg-slate-950/30 border-slate-800/50 opacity-55'
+        }`;
+
+        const badgeHtml = b.type === 'soft'
+          ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">زنة بداية</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px] font-bold">Clipping</span>';
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" data-burst-toggle="${b.id}" ${b.enabled ? 'checked' : ''} class="w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono-num text-xs font-bold text-white">${formatTimeShort(b.startSec)}</span>
+                <span class="text-[11px] text-slate-500 font-mono-num">(${durMs} ms)</span>
+                ${badgeHtml}
+              </div>
+              <div class="text-[11px] text-slate-400 font-mono-num">Peak: ${b.peakDb.toFixed(1)} dB • RMS: ${b.rmsDb.toFixed(1)} dB</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-jump-clean="${b.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold transition" title="اسمع بعد التنظيف">
+              بعد
+            </button>
+            <button type="button" data-jump-orig="${b.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition" title="اسمع قبل التنظيف">
+              قبل
+            </button>
+          </div>
+        `;
+        frag.appendChild(row);
+      }
+      el.burstListContainer.appendChild(frag);
+    }
+
+    // Draw Waveform Canvas
+    function drawWaveform() {
+      const canvas = el.waveformCanvas;
+      const buf = state.playMode === 'cleaned' ? state.cleanedBuffer : state.origBuffer;
+      if (!buf || !canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const mid = H / 2;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Center line
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, mid);
+      ctx.lineTo(W, mid);
+      ctx.stroke();
+
+      // Highlight burst regions
+      const dur = buf.duration;
+      for (const b of state.bursts) {
+        if (!b.enabled) continue;
+        const x1 = (b.startSec / dur) * W;
+        const x2 = Math.max(x1 + 3, (b.endSec / dur) * W);
+        ctx.fillStyle = b.type === 'soft' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(244, 63, 94, 0.28)';
+        ctx.fillRect(x1, 0, x2 - x1, H);
+        ctx.fillStyle = b.type === 'soft' ? '#f59e0b' : '#f43f5e';
+        ctx.fillRect(x1, 0, Math.max(2, x2 - x1), 3);
+      }
+
+      // Draw waveform peaks
+      const data = buf.getChannelData(0);
+      const step = Math.max(1, Math.floor(data.length / W));
+      ctx.fillStyle = state.playMode === 'cleaned' ? '#10b981' : '#38bdf8';
+
+      for (let x = 0; x < W; x++) {
+        const start = x * step;
+        let min = 1.0;
+        let max = -1.0;
+        const end = Math.min(data.length, start + step);
+        for (let j = start; j < end; j++) {
+          const v = data[j];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        const yTop = mid - max * (mid - 8);
+        const yBot = mid - min * (mid - 8);
+        ctx.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+      }
+
+      // Playhead
+      const cur = getCurrentPlaybackTime();
+      const px = Math.min(W, Math.max(0, (cur / dur) * W));
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, H);
+      ctx.stroke();
+    }
+
+    function getCurrentPlaybackTime() {
+      if (!state.origBuffer) return 0;
+      if (!state.isPlaying) return state.playOffset;
+      const elapsed = state.audioCtx.currentTime - state.playStartTime;
+      return Math.min(state.origBuffer.duration, state.playOffset + elapsed);
+    }
+
+    function stopAudio(resetToZero = false) {
+      if (state.sourceNode) {
+        try {
+          state.sourceNode.onended = null;
+          state.sourceNode.stop();
+          state.sourceNode.disconnect();
+        } catch (e) {}
+        state.sourceNode = null;
+      }
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.isPlaying) {
+        state.playOffset = resetToZero ? 0 : getCurrentPlaybackTime();
+      } else if (resetToZero) {
+        state.playOffset = 0;
+      }
+      state.isPlaying = false;
+
+      if (state.isVideo && el.videoPreviewEl) {
+        el.videoPreviewEl.pause();
+        if (resetToZero) el.videoPreviewEl.currentTime = 0;
+      }
+      updateTransportUI();
+      drawWaveform();
+    }
+
+    function startAudioAt(offsetSec) {
+      if (!state.origBuffer) return;
+      stopAudio(false);
+      const ctx = ensureAudioContext();
+      const buf = state.playMode === 'cleaned' ? state.cleanedBuffer : state.origBuffer;
+      const safeOffset = Math.max(0, Math.min(buf.duration - 0.01, offsetSec));
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.onended = () => {
+        if (state.sourceNode === src) {
+          stopAudio(true);
+        }
+      };
+
+      state.sourceNode = src;
+      state.playOffset = safeOffset;
+      state.playStartTime = ctx.currentTime;
+      state.isPlaying = true;
+      src.start(0, safeOffset);
+
+      if (state.isVideo && el.videoPreviewEl) {
+        el.videoPreviewEl.currentTime = safeOffset;
+        el.videoPreviewEl.play().catch(() => {});
+      }
+
+      updateTransportUI();
+      tickPlayback();
+    }
+
+    function tickPlayback() {
+      if (!state.isPlaying) return;
+      const cur = getCurrentPlaybackTime();
+      el.currentTimeDisplay.textContent = formatTime(cur);
+      drawWaveform();
+      state.rafId = requestAnimationFrame(tickPlayback);
+    }
+
+    function updateTransportUI() {
+      el.currentTimeDisplay.textContent = formatTime(getCurrentPlaybackTime());
+      if (state.isPlaying) {
+        el.playPauseLabel.textContent = 'إيقاف مؤقت';
+        el.playPauseIcon.setAttribute('data-lucide', 'pause');
+      } else {
+        el.playPauseLabel.textContent = 'تشغيل';
+        el.playPauseIcon.setAttribute('data-lucide', 'play');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function setPlayMode(mode) {
+      if (state.playMode === mode) return;
+      const wasPlaying = state.isPlaying;
+      const cur = getCurrentPlaybackTime();
+      state.playMode = mode;
+
+      if (mode === 'cleaned') {
+        el.modeCleanedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white';
+        el.modeOriginalBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      } else {
+        el.modeOriginalBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-sky-600 text-white';
+        el.modeCleanedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      }
+
+      if (wasPlaying) {
+        startAudioAt(cur);
+      } else {
+        drawWaveform();
+      }
+    }
+
+    // Handle File Upload (Audio OR Video)
+    async function handleFile(file) {
+      if (!file) return;
+      stopAudio(true);
+
+      if (state.videoUrl) {
+        URL.revokeObjectURL(state.videoUrl);
+        state.videoUrl = null;
+      }
+
+      state.file = file;
+      state.isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v|avi)$/i.test(file.name);
+
+      el.uploadSection.classList.add('hidden');
+      el.workspaceSection.classList.add('hidden');
+      el.loadingSection.classList.remove('hidden');
+      el.loadingTitle.textContent = state.isVideo
+        ? 'جاري استخراج الصوت من الفيديو وتحليله محلياً...'
+        : 'جاري قراءة وتحليل الصوت محلياً...';
+
+      try {
+        const ctx = ensureAudioContext();
+        const arrayBuf = await file.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+        state.origBuffer = decoded;
+
+        // Video preview setup
+        if (state.isVideo) {
+          state.videoUrl = URL.createObjectURL(file);
+          el.videoPreviewEl.src = state.videoUrl;
+          el.videoPreviewCard.classList.remove('hidden');
+          el.fileTypeIcon.innerHTML = '<i data-lucide="file-video" class="w-5 h-5"></i>';
+        } else {
+          el.videoPreviewCard.classList.add('hidden');
+          el.fileTypeIcon.innerHTML = '<i data-lucide="file-audio" class="w-5 h-5"></i>';
+        }
+
+        // Metadata display
+        el.fileNameDisplay.textContent = file.name;
+        el.fileDurationDisplay.textContent = formatTime(decoded.duration);
+        el.totalTimeDisplay.textContent = formatTime(decoded.duration);
+        el.fileSampleRateDisplay.textContent = `${decoded.sampleRate} Hz`;
+        el.fileChannelsDisplay.textContent = decoded.numberOfChannels === 1 ? 'Mono' : `${decoded.numberOfChannels} Ch`;
+
+        // Run detection + build cleaned buffer
+        state.bursts = detectBursts(decoded, state.settings);
+        buildCleanedBuffer();
+        renderBurstList();
+
+        el.loadingSection.classList.add('hidden');
+        el.workspaceSection.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+        requestAnimationFrame(() => drawWaveform());
+
+        showToast(`تم الفحص بنجاح — تم رصد ${state.bursts.length} موضع زنة.`, 'success');
+      } catch (err) {
+        console.error(err);
+        el.loadingSection.classList.add('hidden');
+        el.uploadSection.classList.remove('hidden');
+        showToast('تعذر فك ترميز هذا الملف في المتصفح. تأكد إنه MP3/WAV/M4A أو MP4/MOV/WebM سليم.', 'error');
+      }
+    }
+
+    // Export WAV (16-bit PCM, 100% lossless & instant)
+    function encodeWav(audioBuffer) {
+      const numCh = audioBuffer.numberOfChannels;
+      const sr = audioBuffer.sampleRate;
+      const len = audioBuffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = numCh * bytesPerSample;
+      const dataSize = len * blockAlign;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, sr, true);
+      view.setUint32(28, sr * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const channels = [];
+      for (let c = 0; c < numCh; c++) channels.push(audioBuffer.getChannelData(c));
+
+      let offset = 44;
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < numCh; c++) {
+          let s = channels[c][i];
+          if (s > 1) s = 1;
+          else if (s < -1) s = -1;
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    // Export MP3 using lamejs (async chunked so UI stays responsive)
+    async function encodeMp3Async(audioBuffer) {
+      if (!window.lamejs) {
+        throw new Error('lamejs_unavailable');
+      }
+      const numCh = Math.min(2, audioBuffer.numberOfChannels);
+      const sr = audioBuffer.sampleRate;
+      const len = audioBuffer.length;
+      const mp3enc = new window.lamejs.Mp3Encoder(numCh, sr, 192);
+      const mp3Data = [];
+
+      const leftF = audioBuffer.getChannelData(0);
+      const rightF = numCh > 1 ? audioBuffer.getChannelData(1) : null;
+      const blockSize = 1152 * 40; // ~1 sec per chunk
+
+      const floatToInt16 = (arr, start, count) => {
+        const out = new Int16Array(count);
+        for (let i = 0; i < count; i++) {
+          let s = arr[start + i];
+          if (s > 1) s = 1;
+          else if (s < -1) s = -1;
+          out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        }
+        return out;
+      };
+
+      for (let i = 0; i < len; i += blockSize) {
+        const count = Math.min(blockSize, len - i);
+        const lChunk = floatToInt16(leftF, i, count);
+        let buf;
+        if (numCh === 2) {
+          const rChunk = floatToInt16(rightF, i, count);
+          buf = mp3enc.encodeBuffer(lChunk, rChunk);
+        } else {
+          buf = mp3enc.encodeBuffer(lChunk);
+        }
+        if (buf.length > 0) mp3Data.push(buf);
+        const pct = Math.min(99, Math.round((i / len) * 100));
+        el.mp3BtnLabel.textContent = `جاري الضغط ${pct}%...`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      const endBuf = mp3enc.flush();
+      if (endBuf.length > 0) mp3Data.push(endBuf);
+      return new Blob(mp3Data, { type: 'audio/mpeg' });
+    }
+
+    function triggerDownload(blob, ext) {
+      const base = (state.file ? state.file.name : 'audio').replace(/\.[^/.]+$/, '');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${base}_cleaned.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    // Event Listeners
+    el.fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    el.dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.dropZone.classList.add('border-emerald-400', 'bg-slate-800/80');
+    });
+    el.dropZone.addEventListener('dragleave', () => {
+      el.dropZone.classList.remove('border-emerald-400', 'bg-slate-800/80');
+    });
+    el.dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropZone.classList.remove('border-emerald-400', 'bg-slate-800/80');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    el.changeFileBtn.addEventListener('click', () => {
+      stopAudio(true);
+      el.fileInput.value = '';
+      el.workspaceSection.classList.add('hidden');
+      el.uploadSection.classList.remove('hidden');
+    });
+
+    el.modeCleanedBtn.addEventListener('click', () => setPlayMode('cleaned'));
+    el.modeOriginalBtn.addEventListener('click', () => setPlayMode('original'));
+
+    el.playPauseBtn.addEventListener('click', () => {
+      if (!state.origBuffer) return;
+      if (state.isPlaying) {
+        stopAudio(false);
+      } else {
+        startAudioAt(state.playOffset);
+      }
+    });
+
+    el.stopBtn.addEventListener('click', () => stopAudio(true));
+
+    el.waveformWrap.addEventListener('click', (e) => {
+      if (!state.origBuffer) return;
+      const rect = el.waveformCanvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const targetSec = ratio * state.origBuffer.duration;
+      startAudioAt(targetSec);
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.origBuffer) drawWaveform();
+    });
+
+    // Delegate burst list actions
+    el.burstListContainer.addEventListener('change', (e) => {
+      const id = e.target.getAttribute('data-burst-toggle');
+      if (!id) return;
+      const b = state.bursts.find(x => String(x.id) === id);
+      if (!b) return;
+      b.enabled = e.target.checked;
+      const wasPlaying = state.isPlaying;
+      const cur = getCurrentPlaybackTime();
+      buildCleanedBuffer();
+      renderBurstList();
+      if (wasPlaying && state.playMode === 'cleaned') startAudioAt(cur);
+    });
+
+    el.burstListContainer.addEventListener('click', (e) => {
+      const cleanId = e.target.getAttribute('data-jump-clean');
+      const origId = e.target.getAttribute('data-jump-orig');
+      if (cleanId) {
+        const b = state.bursts.find(x => String(x.id) === cleanId);
+        if (b) {
+          setPlayMode('cleaned');
+          startAudioAt(Math.max(0, b.startSec - 0.8));
+        }
+      } else if (origId) {
+        const b = state.bursts.find(x => String(x.id) === origId);
+        if (b) {
+          setPlayMode('original');
+          startAudioAt(Math.max(0, b.startSec - 0.8));
+        }
+      }
+    });
+
+    el.selectAllBurstsBtn.addEventListener('click', () => {
+      state.bursts.forEach(b => (b.enabled = true));
+      buildCleanedBuffer();
+      renderBurstList();
+    });
+
+    el.deselectAllBurstsBtn.addEventListener('click', () => {
+      state.bursts.forEach(b => (b.enabled = false));
+      buildCleanedBuffer();
+      renderBurstList();
+    });
+
+    // Settings Sliders
+    function syncSlidersUI() {
+      el.peakThresholdSlider.value = state.settings.peakDb;
+      el.peakThresholdVal.textContent = `${Number(state.settings.peakDb).toFixed(2)} dB`;
+      el.silenceThresholdSlider.value = state.settings.silenceDb;
+      el.silenceThresholdVal.textContent = `${state.settings.silenceDb} dB`;
+      el.lookbackSlider.value = state.settings.lookbackMs;
+      el.lookbackVal.textContent = `${state.settings.lookbackMs} ms`;
+      el.fadeSlider.value = state.settings.fadeMs;
+      el.fadeVal.textContent = `${state.settings.fadeMs} ms`;
+      el.catchSoftBuzzCheck.checked = state.settings.catchSoftBuzz;
+    }
+
+    el.peakThresholdSlider.addEventListener('input', (e) => {
+      state.settings.peakDb = parseFloat(e.target.value);
+      syncSlidersUI();
+    });
+    el.silenceThresholdSlider.addEventListener('input', (e) => {
+      state.settings.silenceDb = parseInt(e.target.value, 10);
+      syncSlidersUI();
+    });
+    el.lookbackSlider.addEventListener('input', (e) => {
+      state.settings.lookbackMs = parseInt(e.target.value, 10);
+      syncSlidersUI();
+    });
+    el.fadeSlider.addEventListener('input', (e) => {
+      state.settings.fadeMs = parseInt(e.target.value, 10);
+      syncSlidersUI();
+    });
+    el.catchSoftBuzzCheck.addEventListener('change', (e) => {
+      state.settings.catchSoftBuzz = e.target.checked;
+    });
+
+    el.resetSettingsBtn.addEventListener('click', () => {
+      state.settings = { peakDb: -0.35, silenceDb: -70, lookbackMs: 250, fadeMs: 10, catchSoftBuzz: true };
+      syncSlidersUI();
+      if (state.origBuffer) {
+        stopAudio(false);
+        state.bursts = detectBursts(state.origBuffer, state.settings);
+        buildCleanedBuffer();
+        renderBurstList();
+        showToast('تمت استعادة الإعدادات الافتراضية وإعادة الفحص.', 'info');
+      }
+    });
+
+    el.reanalyzeBtn.addEventListener('click', () => {
+      if (!state.origBuffer) return;
+      stopAudio(false);
+      state.bursts = detectBursts(state.origBuffer, state.settings);
+      buildCleanedBuffer();
+      renderBurstList();
+      showToast(`تم تحديث الفحص — تم رصد ${state.bursts.length} موضع زنة.`, 'success');
+    });
+
+    // Export Listeners
+    el.downloadWavBtn.addEventListener('click', () => {
+      if (!state.cleanedBuffer) return;
+      const blob = encodeWav(state.cleanedBuffer);
+      triggerDownload(blob, 'wav');
+      showToast('تم تحميل ملف الصوت النظيف (WAV) بنجاح.', 'success');
+    });
+
+    el.downloadMp3Btn.addEventListener('click', async () => {
+      if (!state.cleanedBuffer) return;
+      el.downloadMp3Btn.disabled = true;
+      el.mp3BtnLabel.textContent = 'جاري تجهيز MP3...';
+      try {
+        const blob = await encodeMp3Async(state.cleanedBuffer);
+        triggerDownload(blob, 'mp3');
+        showToast('تم تحميل ملف الصوت النظيف (MP3) بنجاح.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر ضغط MP3 (ممكن تكون أوفلاين بدون تحميل المكتبة) — تم التحميل بصيغة WAV بدلاً منه.', 'info');
+        const wavBlob = encodeWav(state.cleanedBuffer);
+        triggerDownload(wavBlob, 'wav');
+      } finally {
+        el.downloadMp3Btn.disabled = false;
+        el.mp3BtnLabel.textContent = 'تحميل MP3 (حجم أصغر)';
+      }
+    });
+
+    // GitHub Guide Modal
+    el.openGuideBtn.addEventListener('click', () => el.guideModal.classList.remove('hidden'));
+    el.closeGuideBtn.addEventListener('click', () => el.guideModal.classList.add('hidden'));
+    el.closeGuideOkBtn.addEventListener('click', () => el.guideModal.classList.add('hidden'));
+    el.guideModal.addEventListener('click', (e) => {
+      if (e.target === el.guideModal) el.guideModal.classList.add('hidden');
+    });
+
+    syncSlidersUI();
+  </script>
+</body>
+</html>
