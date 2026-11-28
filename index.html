@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mp4box@0.5.2/dist/mp4box.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
     body {
@@ -85,7 +87,7 @@
           </div>
           <h2 class="text-lg sm:text-xl font-bold text-white mb-1.5">اختر ملف صوت أو فيديو للتنظيف التلقائي</h2>
           <p class="text-sm text-slate-400 max-w-md mb-5">
-            يدعم <span class="text-slate-200 font-semibold font-mono-num">MP4, MOV, WebM</span> وكذلك <span class="text-slate-200 font-semibold font-mono-num">MP3, WAV, M4A, OPUS</span>.
+            يدعم <span class="text-slate-200 font-semibold font-mono-num">MP4, MOV</span> (تصدير فيديو فوري بنفس الجودة) وكذلك <span class="text-slate-200 font-semibold font-mono-num">MP3, WAV, M4A, OPUS</span>.
           </p>
           <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg shadow-emerald-950/50 transition">
             <i data-lucide="folder-open" class="w-4 h-4"></i>
@@ -143,11 +145,11 @@
             </button>
             <div id="videoProgressWrap" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
               <div class="flex items-center justify-between text-xs">
-                <span id="videoProgressText" class="text-emerald-300 font-bold">جاري تجهيز محرك دمج الفيديو...</span>
+                <span id="videoProgressText" class="text-emerald-300 font-bold">جاري دمج الصوت النظيف مع الفيديو...</span>
                 <span id="videoProgressPct" class="font-mono-num text-slate-400 font-bold">0%</span>
               </div>
               <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div id="videoProgressBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+                <div id="videoProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
               </div>
             </div>
           </div>
@@ -220,12 +222,12 @@
 
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <label for="mergeVideoInput" id="mergeVideoDrop" class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 bg-slate-900/70 hover:bg-slate-900 transition cursor-pointer text-center">
-          <input id="mergeVideoInput" type="file" accept="video/*,.mp4,.mov,.webm" class="hidden" />
+          <input id="mergeVideoInput" type="file" accept="video/*,.mp4,.mov" class="hidden" />
           <div id="mergeVideoIconBox" class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center mb-3 text-sky-400">
             <i data-lucide="film" class="w-6 h-6"></i>
           </div>
           <div class="text-sm font-bold text-white mb-1">1. اختر ملف الفيديو</div>
-          <div id="mergeVideoStatus" class="text-xs text-slate-400 truncate max-w-full px-2">MP4, MOV, WebM</div>
+          <div id="mergeVideoStatus" class="text-xs text-slate-400 truncate max-w-full px-2">MP4, MOV</div>
         </label>
 
         <label for="mergeAudioInput" id="mergeAudioDrop" class="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/70 bg-slate-900/70 hover:bg-slate-900 transition cursor-pointer text-center">
@@ -276,7 +278,7 @@
           </div>
         </div>
 
-        <!-- Visual Timeline + Dual Controls (Video Start + Voice Intro Trim) -->
+        <!-- Visual Timeline + Dual Controls -->
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -288,7 +290,6 @@
             </div>
           </div>
 
-          <!-- Draggable 2-Track Timeline -->
           <div dir="ltr" class="space-y-2 p-3 rounded-xl bg-slate-950 border border-slate-800 select-none">
             <div class="space-y-1">
               <div class="flex justify-between text-[11px] text-slate-400">
@@ -320,7 +321,6 @@
             </div>
           </div>
 
-          <!-- Fine-Tune Video Start Offset -->
           <div class="space-y-2.5">
             <input id="mergeOffsetSlider" type="range" min="0" max="60" step="0.05" value="0" class="w-full" />
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -337,7 +337,7 @@
             </div>
           </div>
 
-          <!-- 2) Trim Start of Voice Note (Skip Voice Intro) -->
+          <!-- 2) Trim Voice Intro -->
           <div class="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -363,7 +363,6 @@
             </div>
           </div>
 
-          <!-- Keep Video AI Intro Audio Toggle -->
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/75 border border-slate-800 cursor-pointer">
             <input id="keepIntroAudioCheck" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-emerald-500" />
             <div class="text-xs">
@@ -372,7 +371,6 @@
             </div>
           </label>
 
-          <!-- Export Merged Video Button + Progress -->
           <div class="space-y-2.5 pt-1">
             <button id="downloadMergedVideoBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-sm sm:text-base font-extrabold shadow-lg shadow-emerald-950/60 transition">
               <i data-lucide="download" class="w-5 h-5"></i>
@@ -385,7 +383,7 @@
                 <span id="mergeProgressPct" class="font-mono-num text-slate-400 font-bold">0%</span>
               </div>
               <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div id="mergeProgressBar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 0%"></div>
+                <div id="mergeProgressBar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
               </div>
             </div>
           </div>
@@ -425,9 +423,7 @@
 
     const shared = {
       activeTab: 'cleaner',
-      audioCtx: null,
-      ffmpegWorker: null,
-      ffmpegReady: false
+      audioCtx: null
     };
 
     const state = {
@@ -633,167 +629,229 @@
     el.tabMergeBtn.addEventListener('click', () => switchTab('merge'));
 
     // =========================================================
-    // FIXED FFMPEG WASM WORKER (Single-threaded, GitHub Pages Safe)
-    // Fixes: core.ret check, -nostdin -y, mainScriptUrlOrBlob#btoa(wasmURL), optional setLogger
+    // FAST NATIVE MP4 REMUXER (MP4Box + Mp4Muxer + WebCodecs AudioEncoder)
+    // Zero 31MB WASM download, zero Web Worker issues, lossless video copy in ~1-2 seconds!
     // =========================================================
-    async function fetchWithProgress(url, mime, onProgress) {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const total = parseInt(resp.headers.get('content-length') || '0', 10);
-      if (!resp.body || !total) {
-        const buf = await resp.arrayBuffer();
-        if (onProgress) onProgress(1);
-        return URL.createObjectURL(new Blob([buf], { type: mime }));
-      }
-      const reader = resp.body.getReader();
-      const chunks = [];
-      let received = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        received += value.length;
-        if (onProgress) onProgress(Math.min(1, received / total));
-      }
-      return URL.createObjectURL(new Blob(chunks, { type: mime }));
+    function extractMp4VideoSamples(arrayBuffer) {
+      return new Promise((resolve, reject) => {
+        if (!window.MP4Box) {
+          reject(new Error('مكتبة MP4Box غير محملة — تأكد من الاتصال بالإنترنت.'));
+          return;
+        }
+        const mp4 = window.MP4Box.createFile();
+        let vTrack = null;
+        let description = null;
+        const samples = [];
+        let settled = false;
+
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          if (!vTrack || samples.length === 0) {
+            reject(new Error('لم يتم العثور على مسار فيديو MP4 مدعوم داخل الملف.'));
+            return;
+          }
+          resolve({ vTrack, description, samples });
+        };
+
+        mp4.onError = (e) => {
+          if (!settled) {
+            settled = true;
+            reject(new Error('فشل قراءة حاوية MP4: ' + e));
+          }
+        };
+
+        mp4.onReady = (info) => {
+          vTrack = info.videoTracks && info.videoTracks[0];
+          if (!vTrack) {
+            settled = true;
+            reject(new Error('لا يوجد مسار فيديو في هذا الملف.'));
+            return;
+          }
+          try {
+            const trak = mp4.getTrackById(vTrack.id);
+            const entries = trak && trak.mdia && trak.mdia.minf && trak.mdia.minf.stbl && trak.mdia.minf.stbl.stsd && trak.mdia.minf.stbl.stsd.entries;
+            if (entries) {
+              const DS = window.DataStream || window.MP4Box.DataStream;
+              for (const entry of entries) {
+                const box = entry.avcC || entry.hvcC || entry.vpcC || entry.av1C;
+                if (box && DS) {
+                  const stream = new DS(undefined, 0, DS.BIG_ENDIAN);
+                  box.write(stream);
+                  description = new Uint8Array(stream.buffer, 8);
+                  break;
+                }
+              }
+            }
+          } catch (e) {
+            console.warn('Description box extraction warning:', e);
+          }
+          mp4.setExtractionOptions(vTrack.id, null, { nbSamples: Math.max(1000, vTrack.nb_samples || 10000) });
+          mp4.start();
+        };
+
+        mp4.onSamples = (id, user, batch) => {
+          for (const s of batch) samples.push(s);
+          if (vTrack && vTrack.nb_samples && samples.length >= vTrack.nb_samples) {
+            finish();
+          }
+        };
+
+        const ab = arrayBuffer.slice(0);
+        ab.fileStart = 0;
+        mp4.appendBuffer(ab);
+        mp4.flush();
+        setTimeout(finish, 150);
+      });
     }
 
-    async function ensureFFmpegWorker(onProgress) {
-      if (shared.ffmpegWorker && shared.ffmpegReady) return shared.ffmpegWorker;
-
-      onProgress('جاري تحميل محرك دمج الفيديو (مرة واحدة فقط ~31MB)...', 5);
-      const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
-      const coreBlobUrl = await fetchWithProgress(`${base}/ffmpeg-core.js`, 'text/javascript', (r) => {
-        onProgress('جاري تحميل محرك دمج الفيديو (مرة واحدة فقط)...', 5 + r * 10);
-      });
-      const wasmBlobUrl = await fetchWithProgress(`${base}/ffmpeg-core.wasm`, 'application/wasm', (r) => {
-        onProgress('جاري تحميل محرك دمج الفيديو (مرة واحدة فقط)...', 15 + r * 55);
-      });
-
-      const workerCode = `
-        let core = null;
-        self.onmessage = async (e) => {
-          const msg = e.data;
-          try {
-            if (msg.type === 'INIT') {
-              importScripts(msg.coreBlobUrl);
-              const cfgHash = btoa(JSON.stringify({ wasmURL: msg.wasmBlobUrl, workerURL: '' }));
-              core = await self.createFFmpegCore({
-                mainScriptUrlOrBlob: msg.coreBlobUrl + '#' + cfgHash,
-                locateFile: (p) => p.endsWith('.wasm') ? msg.wasmBlobUrl : p
-              });
-              if (typeof core.setLogger === 'function') {
-                core.setLogger(({ message }) => {
-                  if (message && message.includes('time=')) {
-                    self.postMessage({ type: 'LOG', message });
-                  }
-                });
-              }
-              self.postMessage({ type: 'READY' });
-            } else if (msg.type === 'MUX') {
-              const inName = '/in.' + msg.inExt;
-              const wavName = '/clean.wav';
-              const outName = '/out.' + msg.outExt;
-              core.FS.writeFile(inName, new Uint8Array(msg.videoBuf));
-              core.FS.writeFile(wavName, new Uint8Array(msg.wavBuf));
-              const args = msg.outExt === 'webm'
-                ? ['-nostdin', '-y', '-i', inName, '-i', wavName, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'libopus', '-b:a', '128k', '-shortest', outName]
-                : ['-nostdin', '-y', '-i', inName, '-i', wavName, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', outName];
-              core.exec(...args);
-              const exitCode = typeof core.ret === 'number' ? core.ret : 0;
-              if (exitCode !== 0) {
-                throw new Error('FFmpeg exit code ' + exitCode);
-              }
-              const outData = core.FS.readFile(outName);
-              try { core.FS.unlink(inName); } catch (_) {}
-              try { core.FS.unlink(wavName); } catch (_) {}
-              try { core.FS.unlink(outName); } catch (_) {}
-              if (typeof core.reset === 'function') core.reset();
-              self.postMessage({ type: 'DONE', outBuf: outData.buffer, outExt: msg.outExt }, [outData.buffer]);
-            }
-          } catch (err) {
-            self.postMessage({ type: 'ERROR', error: String(err && err.message ? err.message : err) });
-          }
-        };
-      `;
-
-      const workerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
-      const worker = new Worker(workerUrl);
-
-      await new Promise((resolve, reject) => {
-        const onMsg = (e) => {
-          if (e.data.type === 'READY') {
-            worker.removeEventListener('message', onMsg);
-            resolve();
-          } else if (e.data.type === 'ERROR') {
-            worker.removeEventListener('message', onMsg);
-            reject(new Error(e.data.error));
-          }
-        };
-        worker.addEventListener('message', onMsg);
-        worker.addEventListener('error', (err) => reject(new Error(err.message || 'Worker error')));
-        worker.postMessage({ type: 'INIT', coreBlobUrl, wasmBlobUrl });
-      });
-
-      shared.ffmpegWorker = worker;
-      shared.ffmpegReady = true;
-      return worker;
+    function mapVideoCodecForMuxer(codecStr) {
+      const c = (codecStr || '').toLowerCase();
+      if (c.startsWith('avc1') || c.startsWith('avc3')) return 'avc';
+      if (c.startsWith('hvc1') || c.startsWith('hev1')) return 'hevc';
+      if (c.startsWith('vp09')) return 'vp9';
+      if (c.startsWith('av01')) return 'av1';
+      return 'avc';
     }
 
     async function remuxVideoWithAudio(videoFile, audioBuffer, durSec, onProgress) {
-      const worker = await ensureFFmpegWorker(onProgress);
-      onProgress('جاري دمج الصوت مع الفيديو بدون فقدان جودة...', 75);
+      if (!window.Mp4Muxer) throw new Error('مكتبة Mp4Muxer غير محملة.');
+      if (typeof window.AudioEncoder === 'undefined' || typeof window.AudioData === 'undefined') {
+        throw new Error('متصفحك لا يدعم WebCodecs AudioEncoder — استخدم Chrome أو Brave المحدث.');
+      }
 
-      const videoBuf = await videoFile.arrayBuffer();
-      const wavBuf = encodeWavArrayBuffer(audioBuffer);
-      const rawExt = (videoFile.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
-      const outExt = rawExt === 'webm' ? 'webm' : 'mp4';
-      const safeDur = Math.max(1, durSec);
+      onProgress('جاري قراءة مسار الفيديو الأصلي بدون إعادة ضغط...', 10);
+      const videoAb = await videoFile.arrayBuffer();
+      const { vTrack, description, samples } = await extractMp4VideoSamples(videoAb);
+      const muxVideoCodec = mapVideoCodecForMuxer(vTrack.codec);
 
-      return await new Promise((resolve, reject) => {
-        const onMsg = (e) => {
-          if (e.data.type === 'LOG') {
-            const m = e.data.message.match(/time=(\d+):(\d+):(\d+(?:\.\d+)?)/);
-            if (m) {
-              const t = parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseFloat(m[3]);
-              onProgress('جاري دمج الصوت مع الفيديو...', 75 + Math.min(23, (t / safeDur) * 23));
-            }
-          } else if (e.data.type === 'DONE') {
-            worker.removeEventListener('message', onMsg);
-            resolve(e.data);
-          } else if (e.data.type === 'ERROR') {
-            worker.removeEventListener('message', onMsg);
-            reject(new Error(e.data.error));
-          }
-        };
-        worker.addEventListener('message', onMsg);
-        worker.postMessage({ type: 'MUX', videoBuf, wavBuf, inExt: rawExt, outExt }, [videoBuf, wavBuf]);
+      // Pick best supported AudioEncoder codec (AAC first, fallback Opus)
+      const sr = audioBuffer.sampleRate;
+      const numCh = Math.min(2, audioBuffer.numberOfChannels);
+      let audioEncCodec = 'mp4a.40.2';
+      let muxAudioCodec = 'aac';
+      try {
+        const aacSup = await AudioEncoder.isConfigSupported({
+          codec: 'mp4a.40.2',
+          sampleRate: sr,
+          numberOfChannels: numCh,
+          bitrate: 160000
+        });
+        if (!aacSup || !aacSup.supported) {
+          audioEncCodec = 'opus';
+          muxAudioCodec = 'opus';
+        }
+      } catch (e) {
+        audioEncCodec = 'opus';
+        muxAudioCodec = 'opus';
+      }
+
+      onProgress('جاري تجهيز ملف MP4...', 25);
+      const muxer = new window.Mp4Muxer.Muxer({
+        target: new window.Mp4Muxer.ArrayBufferTarget(),
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset',
+        video: {
+          codec: muxVideoCodec,
+          width: vTrack.video ? vTrack.video.width : (vTrack.track_width || 1280),
+          height: vTrack.video ? vTrack.video.height : (vTrack.track_height || 720)
+        },
+        audio: {
+          codec: muxAudioCodec,
+          numberOfChannels: numCh,
+          sampleRate: sr
+        }
       });
+
+      // 1. Copy all video packets verbatim (lossless & instant!)
+      const vWidth = vTrack.video ? vTrack.video.width : (vTrack.track_width || 1280);
+      const vHeight = vTrack.video ? vTrack.video.height : (vTrack.track_height || 720);
+      const firstMeta = description
+        ? { decoderConfig: { codec: vTrack.codec, codedWidth: vWidth, codedHeight: vHeight, description } }
+        : { decoderConfig: { codec: vTrack.codec, codedWidth: vWidth, codedHeight: vHeight } };
+
+      for (let i = 0; i < samples.length; i++) {
+        const s = samples[i];
+        const tsUs = Math.round((s.cts * 1e6) / s.timescale);
+        const durUs = Math.max(1, Math.round((s.duration * 1e6) / s.timescale));
+        const ctoUs = Math.round(((s.cts - s.dts) * 1e6) / s.timescale);
+        const rawBytes = s.data instanceof Uint8Array ? s.data : new Uint8Array(s.data);
+        muxer.addVideoChunkRaw(rawBytes, s.is_sync ? 'key' : 'delta', tsUs, durUs, i === 0 ? firstMeta : undefined, ctoUs);
+        if (i % 500 === 0) {
+          onProgress('جاري نسخ الصورة الأصلية بنفس الجودة...', 25 + Math.round((i / samples.length) * 20));
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      // 2. Encode cleaned/merged AudioBuffer using native WebCodecs AudioEncoder
+      onProgress('جاري ضغط ودمج الصوت الجديد...', 45);
+      let encError = null;
+      const encoder = new AudioEncoder({
+        output: (chunk, meta) => {
+          muxer.addAudioChunk(chunk, meta);
+        },
+        error: (err) => {
+          encError = err;
+        }
+      });
+
+      encoder.configure({
+        codec: audioEncCodec,
+        sampleRate: sr,
+        numberOfChannels: numCh,
+        bitrate: 160000
+      });
+
+      const totalFrames = audioBuffer.length;
+      const chunkFrames = Math.floor(sr * 0.5); // 0.5s chunks
+      const chData = [];
+      for (let c = 0; c < numCh; c++) chData.push(audioBuffer.getChannelData(c));
+
+      for (let offset = 0; offset < totalFrames; offset += chunkFrames) {
+        if (encError) throw encError;
+        const count = Math.min(chunkFrames, totalFrames - offset);
+        const planar = new Float32Array(count * numCh);
+        for (let c = 0; c < numCh; c++) {
+          planar.set(chData[c].subarray(offset, offset + count), c * count);
+        }
+        const audioData = new AudioData({
+          format: 'f32-planar',
+          sampleRate: sr,
+          numberOfFrames: count,
+          numberOfChannels: numCh,
+          timestamp: Math.round((offset * 1e6) / sr),
+          data: planar
+        });
+        encoder.encode(audioData);
+        audioData.close();
+
+        if (offset % (chunkFrames * 4) === 0) {
+          onProgress('جاري دمج الصوت الجديد مع الفيديو...', 45 + Math.round((offset / totalFrames) * 50));
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      await encoder.flush();
+      encoder.close();
+      if (encError) throw encError;
+
+      onProgress('جاري إنهاء ملف MP4...', 97);
+      muxer.finalize();
+      return { outBuf: muxer.target.buffer, outExt: 'mp4' };
     }
 
     function encodeWavArrayBuffer(audioBuffer) {
-      const numCh = audioBuffer.numberOfChannels;
-      const sr = audioBuffer.sampleRate;
-      const len = audioBuffer.length;
-      const blockAlign = numCh * 2;
-      const dataSize = len * blockAlign;
+      const numCh = audioBuffer.numberOfChannels, sr = audioBuffer.sampleRate, len = audioBuffer.length;
+      const blockAlign = numCh * 2, dataSize = len * blockAlign;
       const buffer = new ArrayBuffer(44 + dataSize);
       const view = new DataView(buffer);
       const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + dataSize, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numCh, true);
-      view.setUint32(24, sr, true);
-      view.setUint32(28, sr * blockAlign, true);
-      view.setUint16(32, blockAlign, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, dataSize, true);
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); view.setUint16(22, numCh, true);
+      view.setUint32(24, sr, true); view.setUint32(28, sr * blockAlign, true);
+      view.setUint16(32, blockAlign, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, dataSize, true);
 
       const channels = [];
       for (let c = 0; c < numCh; c++) channels.push(audioBuffer.getChannelData(c));
@@ -829,9 +887,7 @@
     // MODE 1 LOGIC
     // =========================================================
     function detectBurstsAdaptive(audioBuffer, preset) {
-      const sr = audioBuffer.sampleRate;
-      const numCh = audioBuffer.numberOfChannels;
-      const len = audioBuffer.length;
+      const sr = audioBuffer.sampleRate, numCh = audioBuffer.numberOfChannels, len = audioBuffer.length;
       const mono = new Float32Array(len);
       if (numCh === 1) mono.set(audioBuffer.getChannelData(0));
       else {
@@ -871,8 +927,7 @@
       if (preset === 'light') { pkOff = 0.35; rmsAdd = 11.8; contOff = 0.45; }
       else if (preset === 'strong') { pkOff = 1.15; rmsAdd = 8.4; contOff = 0.75; }
 
-      const pkThresh = filePk - pkOff;
-      const rmsThresh = speechRms + rmsAdd;
+      const pkThresh = filePk - pkOff, rmsThresh = speechRms + rmsAdd;
       const isSil = new Uint8Array(nFrames);
       for (let i = 0; i < nFrames; i++) if (fRms[i] < silThresh) isSil[i] = 1;
 
@@ -1091,8 +1146,7 @@
 
     function setPlayMode(mode) {
       if (state.playMode === mode) return;
-      const wasPlaying = state.isPlaying;
-      const cur = getCurrentPlaybackTime();
+      const wasPlaying = state.isPlaying, cur = getCurrentPlaybackTime();
       state.playMode = mode;
       if (mode === 'cleaned') {
         el.modeCleanedBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white';
@@ -1208,9 +1262,8 @@
       try {
         const result = await remuxVideoWithAudio(state.file, state.cleanedBuffer, state.origBuffer.duration, setCleanerVideoProgress);
         setCleanerVideoProgress('تم تجهيز الفيديو بنجاح!', 100);
-        const mime = result.outExt === 'webm' ? 'video/webm' : 'video/mp4';
-        triggerDownload(new Blob([result.outBuf], { type: mime }), state.file.name, 'cleaned', result.outExt);
-        showToast(`تم تحميل الفيديو النظيف (${result.outExt.toUpperCase()}) بنجاح!`, 'success');
+        triggerDownload(new Blob([result.outBuf], { type: 'video/mp4' }), state.file.name, 'cleaned', 'mp4');
+        showToast('تم تحميل الفيديو النظيف (MP4) بنجاح!', 'success');
       } catch (err) {
         console.error(err);
         showToast(`تعذر دمج الفيديو: ${err.message || err}`, 'error');
@@ -1308,7 +1361,6 @@
       for (let ch = 0; ch < numCh; ch++) {
         const dst = out.getChannelData(ch);
 
-        // 1. Optional: keep video's AI intro audio BEFORE offsetSamples
         if (mergeState.keepIntro && offsetSamples > 0) {
           const vSrc = vidBuf.getChannelData(Math.min(ch, vidBuf.numberOfChannels - 1));
           const copyEnd = Math.min(offsetSamples, vSrc.length);
@@ -1319,7 +1371,6 @@
           }
         }
 
-        // 2. Place uploaded original audio (starting AFTER trimSamples) at offsetSamples
         const aSrc = audBuf.getChannelData(Math.min(ch, audBuf.numberOfChannels - 1));
         const srcAvail = Math.max(0, aSrc.length - trimSamples);
         const dstAvail = Math.max(0, totalLen - offsetSamples);
@@ -1544,9 +1595,8 @@
         buildMergedAudioBuffer();
         const result = await remuxVideoWithAudio(mergeState.videoFile, mergeState.mergedBuf, mergeState.videoDur, setMergeProgress);
         setMergeProgress('تم دمج الفيديو بنجاح!', 100);
-        const mime = result.outExt === 'webm' ? 'video/webm' : 'video/mp4';
-        triggerDownload(new Blob([result.outBuf], { type: mime }), mergeState.videoFile.name, 'merged', result.outExt);
-        showToast(`تم تحميل الفيديو بالصوت المدمج (${result.outExt.toUpperCase()}) بنجاح!`, 'success');
+        triggerDownload(new Blob([result.outBuf], { type: 'video/mp4' }), mergeState.videoFile.name, 'merged', 'mp4');
+        showToast('تم تحميل الفيديو بالصوت المدمج (MP4) بنجاح!', 'success');
       } catch (err) {
         console.error(err);
         showToast(`تعذر دمج الفيديو: ${err.message || err}`, 'error');
@@ -1558,7 +1608,6 @@
       }
     }
 
-    // Mode 2 Listeners
     el.mergeVideoInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleMergeVideoFile(e.target.files[0]); });
     el.mergeAudioInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) handleMergeAudioFile(e.target.files[0]); });
     el.mergePlayPauseBtn.addEventListener('click', () => {
